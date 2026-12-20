@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>旅人手帳 · 南京–蘇州–上海–杭州–濟州–首爾</title>
+<!-- Tailwind CSS（CDN 預編譯版，無需建置） -->
+<!-- Tailwind CSS Play CDN（瀏覽器即時編譯，無需建置；釘選 3.4.17） -->
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<!-- Vue 3 全域建置版（CDN，無需建置） -->
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.13/dist/vue.global.prod.js"></script>
+<!-- 日系字體：Noto Sans TC（繁中）+ Zen Kaku Gothic New（日文感），自動降級系統字體 -->
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* ============================================================
+   日系莫蘭迪配色設計變數（Morandi Palette）
+   ============================================================ */
+:root{
+  --bg:#EFEAE2;          /* 米灰底 */
+  --paper:#F8F4EC;       /* 紙感卡片底 */
+  --card:#FFFFFF;
+  --ink:#4C463F;         /* 暖炭黑（主文字） */
+  --ink-2:#8B8378;       /* 次要文字 */
+  --ink-3:#B3AAA0;       /* 弱化文字 */
+  --line:#E3DCD1;        /* 細邊線 */
+  --sage:#8FA394;        /* 鼠尾草綠（主色） */
+  --sage-deep:#6C8273;
+  --sage-soft:#E4EAE3;
+  --blue:#93A7B5;        /* 霧藍 */
+  --blue-soft:#E3E9ED;
+  --rose:#C9A29A;        /* 乾燥玫瑰 */
+  --rose-soft:#F1E4E0;
+  --sand:#D3BD9E;        /* 奶茶沙色 */
+  --sand-soft:#F0E8DA;
+  --lilac:#B2A7B6;       /* 灰紫 */
+  --lilac-soft:#EAE6EC;
+  --gold:#C2A678;
+  --danger:#BE857C;
+  --radius:18px;
+  --radius-sm:13px;
+  --shadow:0 8px 24px rgba(116,101,86,.10);
+  --shadow-sm:0 3px 10px rgba(116,101,86,.08);
+}
+*{ -webkit-tap-highlight-color:transparent; }
+[v-cloak]{ display:none; }
+html,body{ margin:0; padding:0; }
+body{
+  font-family:"Zen Kaku Gothic New","Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,"Segoe UI",sans-serif;
+  background:linear-gradient(160deg,#E7E1D7 0%,#EFEAE2 45%,#E8E4DC 100%);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.6;
+  min-height:100dvh;
+}
+/* 手機外框：桌面置中顯示為手機，手機螢幕全螢幕 */
+.phone{
+  max-width:430px; margin:0 auto; min-height:100dvh;
+  background:var(--bg); position:relative;
+  display:flex; flex-direction:column;
+  box-shadow:0 0 60px rgba(90,78,64,.18);
+}
+@media (min-width:480px){
+  .phone{ margin:22px auto; height:calc(100dvh - 44px); min-height:720px; border-radius:38px; overflow:hidden; }
+}
+/* 頂部標題列（sticky 吸頂，不使用 fixed） */
+.app-header{
+  position:sticky; top:0; z-index:30;
+  background:rgba(239,234,226,.86); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  padding:14px 18px 12px; display:flex; align-items:center; gap:10px;
+}
+.app-header .logo-dot{ width:34px;height:34px;border-radius:12px;background:var(--sage);display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;box-shadow:var(--shadow-sm);}
+.app-header > div{ min-width:0; flex:1; }
+.app-header h1{ font-size:15px; font-weight:700; margin:0; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-header .sub{ font-size:11px; color:var(--ink-2); margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.app-header .header-date{ margin-left:auto; font-size:11px; color:var(--ink-2); background:var(--paper); border:1px solid var(--line); padding:4px 10px; border-radius:999px; white-space:nowrap;}
+/* 主內容區（可滾動） */
+.main{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px 14px 28px; }
+.view{ animation:fadeUp .28s ease; }
+@keyframes fadeUp{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+/* 底部導覽列 */
+.tabbar{
+  display:flex; background:rgba(255,255,255,.92); backdrop-filter:blur(14px);
+  border-top:1px solid var(--line); padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.tab-item{ flex:1; border:0; background:none; color:var(--ink-3); font-size:11px; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; border-radius:14px; transition:color .2s; }
+.tab-item svg{ width:23px; height:23px; }
+.tab-item.active{ color:var(--sage-deep); font-weight:700; }
+.tab-item.active .tab-ico{ background:var(--sage-soft); }
+.tab-ico{ width:38px;height:28px;border-radius:12px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+/* 卡片 */
+.m-card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow-sm); }
+.card-title{ font-size:14.5px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:7px; }
+.card-title .count{ font-size:11px; font-weight:500; color:var(--ink-2); background:var(--paper); border:1px solid var(--line); border-radius:999px; padding:1px 8px; }
+.eyebrow{ font-size:10.5px; letter-spacing:2.2px; color:var(--sage-deep); font-weight:700; margin:0 0 4px; }
+.muted{ color:var(--ink-2); }
+.small{ font-size:12px; }
+/* 按鈕 */
+.btn-primary{ background:var(--sage); color:#fff; border:0; border-radius:14px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; transition:transform .12s, background .2s; box-shadow:0 4px 12px rgba(110,133,115,.28); }
+.btn-primary:active{ transform:scale(.97); }
+.btn-primary:hover{ background:var(--sage-deep); }
+.btn-ghost{ background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:14px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; }
+.btn-ghost:active{ transform:scale(.97); }
+.btn-danger{ background:var(--rose-soft); color:var(--danger); border:1px solid #E6D2CC; border-radius:14px; padding:11px 16px; font-size:14px; font-weight:600; cursor:pointer; }
+.mini-btn{ border:1px solid var(--line); background:var(--paper); color:var(--ink-2); border-radius:10px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer; }
+.mini-btn.primary{ background:var(--sage-soft); color:var(--sage-deep); border-color:#CFDCD2; }
+.block-link{ display:block; text-align:center; text-decoration:none; margin-top:10px; }
+/* 表單 */
+.field{ display:block; margin-bottom:13px; font-size:12.5px; color:var(--ink-2); font-weight:600; }
+.m-input{ width:100%; margin-top:5px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; color:var(--ink); font-family:inherit; outline:none; transition:border-color .2s, box-shadow .2s; box-sizing:border-box; }
+.m-input:focus{ border-color:var(--sage); box-shadow:0 0 0 3px var(--sage-soft); }
+textarea.m-input{ resize:vertical; min-height:64px; }
+select.m-input{ appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B8378' stroke-width='2.5'><path d='M6 9l6 6 6-6'/></svg>"); background-repeat:no-repeat; background-position:right 12px center; padding-right:34px; }
+/* 旅行頭卡 */
+.trip-hero{ background:linear-gradient(135deg,#F3EFE7 0%,#E7EDE8 100%); border-color:#DDE3DC; }
+.trip-hero h1{ font-size:19px; font-weight:700; margin:2px 0 4px; letter-spacing:.5px; }
+.hero-stats{ display:flex; gap:10px; margin-top:14px; }
+.hero-stats div{ flex:1; background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:14px; padding:9px 6px; text-align:center; }
+.hero-stats b{ display:block; font-size:18px; color:var(--sage-deep); }
+.hero-stats span{ font-size:11px; color:var(--ink-2); }
+/* 天氣橫幅 */
+.weather-banner{ background:linear-gradient(120deg,#A9BCAE 0%,#93A7B5 100%); color:#fff; border-radius:var(--radius); padding:15px 16px; margin-bottom:14px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow); }
+.wb-label{ font-size:11px; opacity:.85; margin:0 0 2px; letter-spacing:1px; }
+.wb-main{ display:flex; align-items:center; gap:10px; }
+.wb-temp{ font-size:20px; font-weight:700; margin:0; line-height:1.2; }
+.wb-desc{ font-size:12px; margin:0; opacity:.92; }
+.wb-refresh{ margin-left:auto; background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.35); color:#fff; border-radius:999px; padding:7px 13px; font-size:12px; cursor:pointer; white-space:nowrap; }
+/* 日期 chips 橫向滑動 */
+.day-chips{ display:flex; gap:9px; overflow-x:auto; padding:2px 2px 12px; scrollbar-width:none; }
+.day-chips::-webkit-scrollbar{ display:none; }
+.day-chip{ flex:0 0 auto; width:64px; border:1px solid var(--line); background:var(--card); border-radius:15px; padding:8px 4px; text-align:center; cursor:pointer; transition:all .18s; }
+.day-chip .dc-day{ display:block; font-size:11px; font-weight:700; color:var(--sage-deep); }
+.day-chip .dc-date{ display:block; font-size:13px; font-weight:700; margin:2px 0; }
+.day-chip .dc-city{ display:block; font-size:10px; color:var(--ink-2); }
+.day-chip.active{ background:var(--sage); border-color:var(--sage); color:#fff; box-shadow:0 5px 14px rgba(110,133,115,.35); }
+.day-chip.active .dc-day,.day-chip.active .dc-city{ color:rgba(255,255,255,.85); }
+/* 當日頭 */
+.day-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.day-head h2{ font-size:17px; margin:2px 0 3px; font-weight:700; }
+.city-badge{ flex:0 0 auto; background:var(--blue-soft); color:#5E7483; font-size:12px; font-weight:700; padding:5px 12px; border-radius:999px; }
+/* 資訊列 */
+.info-row{ display:flex; gap:11px; align-items:flex-start; padding:9px 0; border-bottom:1px dashed var(--line); }
+.info-row:last-child{ border-bottom:0; }
+.info-ico{ flex:0 0 30px; height:30px; border-radius:10px; background:var(--sage-soft); color:var(--sage-deep); display:flex; align-items:center; justify-content:center; }
+.info-ico svg{ width:17px; height:17px; }
+.info-row p{ margin:0; font-size:13.5px; }
+.info-main{ font-size:13.5px; font-weight:600; }
+.link-btn{ flex:0 0 auto; font-size:12px; color:var(--sage-deep); background:var(--sage-soft); border-radius:9px; padding:4px 10px; text-decoration:none; font-weight:600; }
+/* 時間軸 */
+.timeline{ position:relative; margin-top:6px; }
+.tl-item{ display:flex; gap:11px; position:relative; padding-bottom:16px; }
+.tl-item:last-child{ padding-bottom:2px; }
+.tl-time{ flex:0 0 46px; font-size:11.5px; color:var(--ink-2); font-weight:600; padding-top:2px; text-align:right; }
+.tl-dot{ flex:0 0 12px; height:12px; border-radius:50%; margin-top:5px; background:var(--sage); border:2.5px solid var(--sage-soft); z-index:1; }
+.tl-dot.food{ background:var(--rose); border-color:var(--rose-soft); }
+.tl-dot.transport{ background:var(--blue); border-color:var(--blue-soft); }
+.tl-dot.shop{ background:var(--sand); border-color:var(--sand-soft); }
+.tl-dot.hotel{ background:var(--lilac); border-color:var(--lilac-soft); }
+.tl-body{ flex:1; min-width:0; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:10px 12px; }
+.tl-head{ display:flex; align-items:flex-start; gap:8px; }
+.tl-name{ margin:0; font-size:14px; font-weight:600; flex:1; }
+.tl-name.done{ text-decoration:line-through; color:var(--ink-3); }
+.tl-note{ margin:5px 0 0; font-size:12.5px; color:var(--ink-2); white-space:pre-wrap; }
+.tl-actions{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.tag-link{ font-size:11.5px; color:var(--sage-deep); background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 10px; text-decoration:none; cursor:pointer; }
+.tag-link.danger{ color:var(--danger); }
+.del-mini{ border:0; background:none; color:var(--ink-3); font-size:13px; cursor:pointer; padding:0 2px; }
+/* 勾選框 */
+.check{ cursor:pointer; display:inline-flex; align-items:center; }
+.check-box{ width:19px; height:19px; border-radius:6px; border:1.8px solid var(--ink-3); display:inline-flex; align-items:center; justify-content:center; font-size:12px; color:#fff; flex:0 0 auto; transition:all .15s; }
+.check-box.on{ background:var(--sage); border-color:var(--sage); }
+.check.big .check-box{ width:23px; height:23px; border-radius:8px; font-size:13px; }
+/* 自訂行程表單 */
+.stop-form{ background:var(--sage-soft); border:1px dashed #BFCFC4; border-radius:14px; padding:12px; margin-bottom:12px; }
+.stop-form .m-input{ margin-bottom:9px; background:#fff; }
+/* 貼士 */
+.tips-card{ background:linear-gradient(135deg,#FBF6EC,#F4EDE0); border-color:#E7DCC8; }
+.tips-card ul{ margin:0; padding-left:18px; }
+.tips-card li{ font-size:12.5px; color:#7A6E5C; margin-bottom:5px; }
+.day-nav{ display:flex; gap:10px; margin:4px 0 8px; }
+/* 地圖 */
+.city-chips,.chip-row{ display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; scrollbar-width:none; }
+.city-chips::-webkit-scrollbar,.chip-row::-webkit-scrollbar{ display:none; }
+.city-chips button,.chip-row button{ flex:0 0 auto; border:1px solid var(--line); background:var(--card); color:var(--ink-2); border-radius:999px; padding:7px 15px; font-size:13px; cursor:pointer; font-weight:600; }
+.city-chips button.active,.chip-row button.active{ background:var(--blue); border-color:var(--blue); color:#fff; }
+.map-notice{ background:var(--blue-soft); border-color:#D3DEE4; }
+.map-notice p{ margin:0 0 8px; font-size:13.5px; }
+.naver-map{ width:100%; height:340px; border-radius:14px; overflow:hidden; background:#E8E4DC; }
+.map-stop{ display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px dashed var(--line); }
+.map-stop:last-child{ border-bottom:0; }
+.ms-main{ flex:1; min-width:0; }
+.ms-name{ margin:0; font-size:13.5px; font-weight:600; }
+.ms-time{ font-size:11px; color:var(--ink-3); font-weight:500; margin-left:6px; }
+.ms-actions{ display:flex; gap:6px; flex:0 0 auto; }
+/* 記帳 */
+.summary-hero{ background:linear-gradient(135deg,#EFE7DA 0%,#E7EDE8 100%); border-color:#E0D8C9; }
+.sum-total{ font-size:30px; font-weight:800; margin:2px 0 2px; letter-spacing:.5px; color:var(--sage-deep); }
+.sum-row{ display:flex; gap:10px; margin-top:13px; }
+.sum-row div{ flex:1; background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:9px 6px; text-align:center; }
+.sum-row b{ display:block; font-size:17px; }
+.sum-row span{ font-size:11px; color:var(--ink-2); }
+.bar-row{ display:flex; align-items:center; gap:10px; margin-bottom:11px; }
+.bar-label{ flex:0 0 74px; font-size:12.5px; color:var(--ink-2); }
+.bar-track{ flex:1; height:9px; background:var(--paper); border-radius:999px; overflow:hidden; }
+.bar-fill{ height:100%; border-radius:999px; transition:width .5s ease; }
+.bar-val{ flex:0 0 92px; text-align:right; font-size:12px; font-weight:600; }
+.cat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+.cat-item{ background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:11px 6px; text-align:center; font-size:12px; color:var(--ink-2); }
+.cat-item .cat-ico{ display:flex; justify-content:center; color:var(--sage-deep); margin-bottom:4px; }
+.cat-item .cat-ico svg{ width:20px; height:20px; }
+.cat-item b{ display:block; font-size:12.5px; color:var(--ink); margin-top:2px; }
+.fab{ position:sticky; bottom:14px; margin:6px auto 0; display:block; width:100%; background:var(--sage); color:#fff; border:0; border-radius:16px; padding:14px; font-size:15px; font-weight:700; box-shadow:0 10px 26px rgba(110,133,115,.4); cursor:pointer; z-index:5; }
+.exp-group{ margin-bottom:14px; }
+.exp-date{ display:flex; justify-content:space-between; font-size:12px; color:var(--ink-2); font-weight:700; padding:0 2px 7px; }
+.exp-item{ display:flex; gap:11px; align-items:center; background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:8px; }
+.exp-cat{ flex:0 0 34px; height:34px; border-radius:11px; background:var(--sage-soft); color:var(--sage-deep); display:flex; align-items:center; justify-content:center; }
+.exp-cat svg{ width:18px; height:18px; }
+.exp-main{ flex:1; min-width:0; }
+.exp-main p{ margin:0; font-size:13.5px; font-weight:600; }
+.exp-method{ font-size:10.5px; font-weight:500; color:var(--sage-deep); background:var(--sage-soft); border-radius:999px; padding:1px 8px; margin-left:6px; }
+.exp-right{ text-align:right; flex:0 0 auto; }
+.exp-right b{ font-size:13.5px; display:block; }
+.exp-ops{ display:flex; gap:8px; justify-content:flex-end; margin-top:2px; }
+.exp-ops button{ border:0; background:none; font-size:11.5px; color:var(--ink-2); cursor:pointer; padding:0; }
+.exp-ops button:last-child{ color:var(--danger); }
+.empty-card{ text-align:center; padding:34px 20px; color:var(--ink-2); }
+.empty-card p{ margin:0 0 14px; font-size:14px; }
+.empty-card .btn-ghost{ margin-top:8px; }
+/* 購物清單 */
+.progress-track{ height:10px; background:var(--paper); border-radius:999px; overflow:hidden; margin:12px 0 6px; }
+.progress-fill{ height:100%; background:linear-gradient(90deg,var(--sage),var(--blue)); border-radius:999px; transition:width .5s; }
+.shop-card{ display:flex; gap:12px; align-items:flex-start; padding:13px 14px; }
+.shop-thumb{ flex:0 0 62px; width:62px; height:62px; border-radius:13px; overflow:hidden; background:var(--paper); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; }
+.shop-thumb img{ width:100%; height:100%; object-fit:cover; }
+.shop-placeholder{ font-size:24px; }
+.shop-main{ flex:1; min-width:0; }
+.shop-name{ margin:0; font-size:14px; font-weight:600; }
+.shop-name.done{ text-decoration:line-through; color:var(--ink-3); }
+.qty{ font-size:11.5px; color:var(--ink-2); font-weight:500; }
+/* 設定 */
+.file-label{ display:inline-flex; align-items:center; cursor:pointer; }
+.foot-note{ text-align:center; font-size:11px; color:var(--ink-3); margin:18px 0 6px; line-height:1.8; }
+/* 彈窗 */
+.modal-mask{ position:fixed; inset:0; background:rgba(76,70,63,.45); z-index:100; display:flex; align-items:flex-end; justify-content:center; }
+@media (min-width:480px){ .modal-mask{ align-items:center; } }
+.modal-sheet{ background:var(--paper); width:100%; max-width:430px; border-radius:24px 24px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; animation:sheetUp .28s ease; }
+@media (min-width:480px){ .modal-sheet{ border-radius:24px; max-height:84vh; } }
+@keyframes sheetUp{ from{ transform:translateY(40px); opacity:.4;} to{ transform:none; opacity:1;} }
+.modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.modal-head h3{ margin:0; font-size:16px; }
+.modal-head button{ border:0; background:var(--line); width:30px; height:30px; border-radius:50%; font-size:14px; cursor:pointer; color:var(--ink-2); }
+.modal-foot{ display:flex; gap:10px; margin-top:6px; }
+.field-row{ display:flex; gap:10px; }
+.field-row .field{ flex:1; }
+.img-preview{ width:100%; max-height:170px; object-fit:cover; border-radius:13px; border:1px solid var(--line); margin-top:6px; background:var(--paper); }
+/* Toast */
+.toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%); background:rgba(76,70,63,.92); color:#fff; font-size:13px; padding:10px 18px; border-radius:999px; z-index:200; box-shadow:var(--shadow); max-width:86%; text-align:center; animation:fadeUp .2s ease; }
+/* 桌面手機框內的彈窗定位修正 */
+@media (min-width:480px){
+  .modal-mask{ position:absolute; }
+  .toast{ position:absolute; }
+}
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <div class="phone">
+    <!-- ===== 頂部標題列 ===== -->
+    <header class="app-header">
+      <div class="logo-dot">✈</div>
+      <div>
+        <h1>{{ settings.tripTitle }}</h1>
+        <p class="sub">共 {{ days.length }} 天 · {{ cityCount }} 座城市 · 日系莫蘭迪手帳</p>
+      </div>
+      <span class="header-date">{{ trip.dateRangeShort }}</span>
+    </header>
+
+    <!-- ===== 主內容：五個視圖 ===== -->
+    <main class="main">
+
+      <!-- ========== 視圖 1：行程表 ========== -->
+      <section v-show="tab==='trip'" class="view">
+        <div class="m-card trip-hero">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="eyebrow">JAPAN-STYLE JOURNEY · 15 DAYS</p>
+              <h1>{{ trip.title }}</h1>
+              <p class="muted small" style="margin:0">{{ trip.dateRange }} · 共 {{ days.length }} 天 · 7 座城市</p>
+            </div>
+            <button class="mini-btn" @click="tab='settings'">設定</button>
+          </div>
+          <div class="hero-stats">
+            <div><b>{{ days.length }}</b><span>天行程</span></div>
+            <div><b>{{ cityCount }}</b><span>城市</span></div>
+            <div><b>{{ totalStops }}</b><span>行程點位</span></div>
+          </div>
+        </div>
+
+        <!-- 當日天氣橫幅（行程前顯示天氣） -->
+        <div class="weather-banner" v-if="selectedDay">
+          <div style="flex:1;min-width:0">
+            <p class="wb-label">{{ selectedDay.date }} · {{ selectedDay.city }} · 天氣預報</p>
+            <div class="wb-main">
+              <span v-html="weatherIcon(selectedWeather && selectedWeather.code, 42)"></span>
+              <div>
+                <p class="wb-temp">{{ selectedWeather ? selectedWeather.tmax + '° / ' + selectedWeather.tmin + '°' : (weatherStatus==='unavailable' ? '暫無預報' : '天氣載入中…') }}</p>
+                <p class="wb-desc">{{ selectedWeather ? selectedWeather.text + (selectedWeather.precip!=null ? ' · 降水機率 ' + selectedWeather.precip + '%' : '') : (weatherStatus==='unavailable' ? '此日期超出免費預報範圍，出發前幾天再按「更新」' : '需聯網取得 Open-Meteo 預報') }}</p>
+              </div>
+            </div>
+          </div>
+          <button class="wb-refresh" @click="refreshWeather">更新</button>
+        </div>
+
+        <!-- 日期選擇 chips -->
+        <div class="day-chips">
+          <button v-for="d in days" :key="d.id" :class="['day-chip',{active:d.id===selectedDayId}]" @click="selectDay(d.id)">
+            <span class="dc-day">D{{ d.dayNo }}</span>
+            <span class="dc-date">{{ d.md }}</span>
+            <span class="dc-city">{{ d.city }}</span>
+          </button>
+        </div>
+
+        <!-- 當日詳情 -->
+        <div v-if="selectedDay">
+          <div class="m-card day-head">
+            <div>
+              <p class="eyebrow">DAY {{ selectedDay.dayNo }} · {{ selectedDay.weekday }}</p>
+              <h2>{{ selectedDay.title }}</h2>
+              <p class="muted small" style="margin:0">{{ selectedDay.date }} · {{ selectedDay.city }}</p>
+            </div>
+            <span class="city-badge">{{ selectedDay.city }}</span>
+          </div>
+
+          <!-- 交通 -->
+          <div class="m-card" v-if="selectedDay.transport.length">
+            <h3 class="card-title">🚄 交通安排</h3>
+            <div v-for="(t,i) in selectedDay.transport" :key="'tr'+i" class="info-row">
+              <span class="info-ico" v-html="icon(t.icon)"></span>
+              <p style="margin:0;font-size:13.5px">{{ t.text }}</p>
+            </div>
+          </div>
+
+          <!-- 住宿 -->
+          <div class="m-card" v-if="selectedDay.stays.length">
+            <h3 class="card-title">🏨 住宿</h3>
+            <div v-for="(s,i) in selectedDay.stays" :key="'st'+i" class="info-row">
+              <div style="flex:1;min-width:0">
+                <p class="info-main" style="margin:0">{{ s.name }}</p>
+                <p class="muted small" style="margin:2px 0 0">{{ s.note }}</p>
+              </div>
+              <a v-if="s.url" :href="s.url" target="_blank" rel="noopener" class="link-btn">連結</a>
+            </div>
+          </div>
+
+          <!-- 行程時間軸 -->
+          <div class="m-card">
+            <div class="flex items-center justify-between" style="margin-bottom:10px">
+              <h3 class="card-title" style="margin:0">📍 行程時間軸</h3>
+              <button class="mini-btn" @click="showStopForm=!showStopForm">＋ 自訂行程</button>
+            </div>
+
+            <div v-if="showStopForm" class="stop-form">
+              <input v-model="newStop.time" class="m-input" placeholder="時間，例如 14:00">
+              <input v-model="newStop.name" class="m-input" placeholder="地點 / 事項名稱">
+              <textarea v-model="newStop.note" class="m-input" placeholder="備註（可選）"></textarea>
+              <div class="flex gap-2">
+                <button class="btn-primary flex-1" @click="addCustomStop">加入行程</button>
+                <button class="btn-ghost" @click="showStopForm=false">取消</button>
+              </div>
+            </div>
+
+            <div class="timeline">
+              <div v-for="st in dayStops" :key="st.id" class="tl-item">
+                <div class="tl-time">{{ st.time || '—' }}</div>
+                <div :class="['tl-dot', st.type || '']"></div>
+                <div class="tl-body">
+                  <div class="tl-head">
+                    <label class="check" @click.prevent="toggleCheck(st.id)">
+                      <span :class="['check-box',{on:checked[st.id]}]">✓</span>
+                    </label>
+                    <p :class="['tl-name',{done:checked[st.id]}]">{{ st.name }}</p>
+                    <button v-if="st.custom" class="del-mini" @click="removeCustomStop(st.id)" title="刪除自訂項">✕</button>
+                  </div>
+                  <p v-if="st.note" class="tl-note">{{ st.note }}</p>
+                  <div class="tl-actions">
+                    <a v-if="st.url" :href="st.url" target="_blank" rel="noopener" class="tag-link">原始連結</a>
+                    <button class="tag-link" @click="openNaver(st)">Naver 導航</button>
+                    <button v-if="st.mapQuery" class="tag-link" @click="copyText(st.mapQuery)">複製地名</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 小提醒 -->
+          <div class="m-card tips-card" v-if="selectedDay.tips.length">
+            <h3 class="card-title">💡 小提醒</h3>
+            <ul style="margin:0;padding-left:18px">
+              <li v-for="(tp,i) in selectedDay.tips" :key="i" style="font-size:12.5px;color:#7A6E5C;margin-bottom:5px">{{ tp }}</li>
+            </ul>
+          </div>
+
+          <!-- 前後日導航 -->
+          <div class="day-nav">
+            <button class="btn-ghost flex-1" @click="prevDay" :disabled="selectedDayIndex===0" style="opacity:.65">← 前一天</button>
+            <button class="btn-primary flex-1" @click="nextDay" :disabled="selectedDayIndex===days.length-1">後一天 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 視圖 2：Naver 地圖 ========== -->
+      <section v-show="tab==='map'" class="view">
+        <div class="m-card">
+          <h2 class="view-title" style="font-size:17px;font-weight:700;margin:0 0 6px">🗺️ Naver 地圖點位</h2>
+          <p class="muted small" style="margin:0">所有點位均與行程表對應。點「Naver 導航」會開啟 Naver 地圖搜尋；若在設定頁填入 Naver API Key，可顯示內嵌地圖與標記。</p>
+        </div>
+
+        <div class="city-chips">
+          <button v-for="c in cityFilters" :key="c" :class="{active:mapCityFilter===c}" @click="mapCityFilter=c">{{ c }}</button>
+        </div>
+
+        <!-- 內嵌 Naver 地圖（需 API Key） -->
+        <div class="m-card" v-if="settings.naverClientId">
+          <h3 class="card-title">內嵌地圖（Naver Maps API）</h3>
+          <div id="naverMap" class="naver-map"></div>
+          <p class="muted small" v-if="naverMapError" style="margin:8px 0 0;color:var(--danger)">{{ naverMapError }}</p>
+        </div>
+
+        <!-- 無 Key 提示 -->
+        <div class="m-card map-notice" v-else>
+          <p style="font-weight:700">🧭 目前使用「Naver 地圖網頁搜尋」模式，無需 API Key</p>
+          <p class="muted small" style="margin-bottom:10px">每個行程點位都有獨立的 Naver 導航按鈕，點擊後會在新分頁開啟 Naver 地圖。若要在 App 內直接顯示地圖標記，可到「設定」填入 Naver Cloud Client ID（需註冊並設定網域白名單；本機 file:// 開啟可能被網域檢查擋下，建議部署到 GitHub Pages 後測試）。</p>
+          <button class="btn-primary" @click="tab='settings'">前往設定填入 Key</button>
+        </div>
+
+        <!-- 點位分組列表 -->
+        <div v-for="g in filteredMapGroups" :key="g.city" class="m-card">
+          <h3 class="card-title">{{ g.city }} <span class="count">{{ g.stops.length }} 個點位</span></h3>
+          <div v-for="st in g.stops" :key="st.id" class="map-stop">
+            <div class="ms-main">
+              <p class="ms-name">{{ st.name }}<span class="ms-time" v-if="st.time">· {{ st.time }}</span></p>
+              <p v-if="st.note" class="muted small" style="margin:2px 0 0">{{ st.note }}</p>
+            </div>
+            <div class="ms-actions">
+              <button class="mini-btn primary" @click="openNaver(st)">Naver</button>
+              <a v-if="st.url" :href="st.url" target="_blank" rel="noopener" class="mini-btn">原文</a>
+            </div>
+          </div>
+        </div>
+        <div v-if="!filteredMapGroups.length" class="empty-card"><p>此城市暫無點位</p></div>
+      </section>
+
+      <!-- ========== 視圖 3：記帳 ========== -->
+      <section v-show="tab==='expense'" class="view">
+        <div class="m-card summary-hero">
+          <p class="eyebrow">EXPENSE · 即時記帳</p>
+          <p class="sum-total">{{ fmtMoney(expenseTotal, settings.baseCurrency) }}</p>
+          <p class="muted small" style="margin:0">折合 {{ settings.baseCurrency }} · 匯率更新：{{ rateUpdatedAt || '離線參考匯率' }}</p>
+          <div class="sum-row">
+            <div><b>{{ expenses.length }}</b><span>筆支出</span></div>
+            <div><b>{{ todayExpenseCount }}</b><span>今日</span></div>
+            <div><b>{{ expenseDays }}</b><span>記帳天數</span></div>
+          </div>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">付款方式分佈</h3>
+          <template v-if="methodStats.length">
+            <div v-for="m in methodStats" :key="m.label" class="bar-row">
+              <span class="bar-label">{{ m.label }}</span>
+              <div class="bar-track"><div class="bar-fill" :style="{width:m.pct+'%',background:m.color}"></div></div>
+              <span class="bar-val">{{ fmtMoney(m.total, settings.baseCurrency) }}</span>
+            </div>
+          </template>
+          <p v-else class="muted small" style="margin:0">尚無資料，記一筆支出後自動統計</p>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">類別分佈</h3>
+          <template v-if="categoryStats.length">
+            <div class="cat-grid">
+              <div v-for="c in categoryStats" :key="c.label" class="cat-item">
+                <span class="cat-ico" v-html="icon(c.icon)"></span>
+                <span>{{ c.label }}</span>
+                <b>{{ fmtMoney(c.total, settings.baseCurrency) }}</b>
+              </div>
+            </div>
+          </template>
+          <p v-else class="muted small" style="margin:0">尚無資料，記一筆支出後自動統計</p>
+        </div>
+
+        <button class="fab" @click="openExpenseModal()">＋ 記一筆支出</button>
+
+        <div class="m-card" v-if="expenses.length" style="margin-top:14px">
+          <h3 class="card-title">支出明細</h3>
+          <div v-for="g in groupedExpenses" :key="g.date" class="exp-group">
+            <div class="exp-date"><span>{{ g.date }}</span><span>{{ fmtMoney(g.total, settings.baseCurrency) }}</span></div>
+            <div v-for="e in g.items" :key="e.id" class="exp-item">
+              <span class="exp-cat" v-html="icon(catIcon(e.category))"></span>
+              <div class="exp-main">
+                <p style="margin:0">{{ e.note || e.category }}<span class="exp-method">{{ e.method }}</span></p>
+                <p class="muted small" style="margin:1px 0 0">{{ e.category }} · {{ e.currency }} {{ e.amount }}</p>
+              </div>
+              <div class="exp-right">
+                <b>{{ fmtMoney(e.amount, e.currency) }}</b>
+                <div class="exp-ops">
+                  <button @click="openExpenseModal(e)">編輯</button>
+                  <button @click="deleteExpense(e.id)">刪除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-card empty-card" v-else>
+          <p>📒 還沒有支出紀錄</p>
+          <button class="btn-primary" @click="openExpenseModal()">立即記帳</button><br>
+          <button class="btn-ghost" @click="loadSampleExpenses()">載入示例資料看看</button>
+        </div>
+      </section>
+
+      <!-- ========== 視圖 4：購物清單 ========== -->
+      <section v-show="tab==='shopping'" class="view">
+        <div class="m-card">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 style="font-size:17px;font-weight:700;margin:0 0 4px">🛍️ 購物清單</h2>
+              <p class="muted small" style="margin:0">可貼上圖片 URL，資料自動保存在本機</p>
+            </div>
+            <button class="btn-primary" @click="openShopModal()">＋ 新增</button>
+          </div>
+          <div class="progress-track"><div class="progress-fill" :style="{width:shopProgress+'%'}"></div></div>
+          <p class="muted small" style="margin:0 0 10px">{{ shopDone }} / {{ shopping.length }} 已買完</p>
+          <div class="chip-row">
+            <button v-for="f in shopFilters" :key="f.value" :class="{active:shopFilter===f.value}" @click="shopFilter=f.value">{{ f.label }}</button>
+          </div>
+        </div>
+
+        <div v-for="item in filteredShopping" :key="item.id" class="m-card shop-card">
+          <label class="check big" @click.prevent="toggleShop(item.id)">
+            <span :class="['check-box',{on:item.done}]">✓</span>
+          </label>
+          <div class="shop-thumb">
+            <img v-if="item.image && !imgErrors[item.id]" :src="item.image" alt="" loading="lazy" @error="onImgError(item.id, $event)">
+            <span v-else class="shop-placeholder">🛍️</span>
+          </div>
+          <div class="shop-main">
+            <p :class="['shop-name',{done:item.done}]">{{ item.name }}<span v-if="item.qty>1" class="qty"> ×{{ item.qty }}</span></p>
+            <p v-if="item.note" class="muted small" style="margin:2px 0 0">{{ item.note }}</p>
+            <div class="tl-actions">
+              <a v-if="item.url" :href="item.url" target="_blank" rel="noopener" class="tag-link">商品連結</a>
+              <button class="tag-link" @click="openShopModal(item)">編輯</button>
+              <button class="tag-link danger" @click="deleteShop(item.id)">刪除</button>
+            </div>
+          </div>
+        </div>
+        <div v-if="!filteredShopping.length" class="m-card empty-card">
+          <p>清單是空的，點「新增」開始記錄想買的東西</p>
+        </div>
+      </section>
+
+      <!-- ========== 視圖 5：設定 ========== -->
+      <section v-show="tab==='settings'" class="view">
+        <div class="m-card">
+          <h3 class="card-title">旅行設定</h3>
+          <label class="field">旅行名稱
+            <input v-model="settings.tripTitle" class="m-input" @change="saveSettings">
+          </label>
+          <label class="field">記帳基礎貨幣（匯率換算目標）
+            <select v-model="settings.baseCurrency" class="m-input" @change="saveSettings">
+              <option v-for="c in currencies" :value="c.code">{{ c.label }}</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">天氣預報</h3>
+          <p class="muted small" style="margin:0 0 10px">使用 Open-Meteo 免費天氣 API（無需 Key），按行程城市自動取得預報；超出預報範圍或離線時會顯示提示，可手動重新整理。</p>
+          <button class="btn-primary" @click="refreshWeather">重新整理天氣</button>
+          <p class="muted small" style="margin:8px 0 0">快取更新時間：{{ weatherUpdatedAt || '尚未更新' }}</p>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">即時匯率</h3>
+          <p class="muted small" style="margin:0 0 10px">來源：jsDelivr 免費貨幣 API（CORS 開放、無需 Key），備援 open.er-api.com；離線時自動使用內建參考匯率（僅供估算）。</p>
+          <button class="btn-primary" @click="refreshRates">重新整理匯率</button>
+          <p class="muted small" style="margin:8px 0 0">最後更新：{{ rateUpdatedAt || '使用離線參考匯率' }}</p>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">Naver 地圖 API（選填）</h3>
+          <label class="field">Naver Cloud Client ID
+            <input v-model="settings.naverClientId" class="m-input" placeholder="例如：abc123def456">
+          </label>
+          <button class="btn-primary" @click="saveNaverKey">儲存並載入內嵌地圖</button>
+          <p class="muted small" style="margin:8px 0 0">需在 Naver Cloud 註冊「Maps API」並設定網域白名單；未設定時使用 Naver 網頁搜尋連結，功能不受影響。</p>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">資料備份</h3>
+          <p class="muted small" style="margin:0 0 10px">所有記帳、購物、勾選與自訂行程資料只保存在此瀏覽器的 localStorage，不會上傳到任何伺服器。</p>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn-ghost" @click="exportData">匯出 JSON 備份</button>
+            <label class="btn-ghost file-label">匯入 JSON
+              <input type="file" accept="application/json,.json" @change="importData" hidden>
+            </label>
+            <button class="btn-danger" @click="clearAll">清空所有資料</button>
+          </div>
+        </div>
+
+        <div class="m-card">
+          <h3 class="card-title">GitHub 部署教學</h3>
+          <p class="muted small" style="margin:0">想把這個網頁放上 GitHub Pages、在手機隨時打開？</p>
+          <a class="btn-primary block-link" href="./github-upload-guide.html">📖 查看 GitHub 上傳分步教學</a>
+        </div>
+
+        <p class="foot-note">Vue 3 + Tailwind CSS（CDN）· 日系莫蘭迪配色<br>資料僅存於本機瀏覽器 · 天氣與匯率需聯網</p>
+      </section>
+    </main>
+
+    <!-- ===== 底部導覽列 ===== -->
+    <nav class="tabbar">
+      <button v-for="t in tabs" :key="t.id" :class="['tab-item',{active:tab===t.id}]" @click="switchTab(t.id)">
+        <span class="tab-ico" v-html="icon(t.icon,22)"></span>
+        <span>{{ t.label }}</span>
+      </button>
+    </nav>
+
+    <!-- ===== 記帳彈窗 ===== -->
+    <div v-if="expenseModal.show" class="modal-mask" @click.self="closeExpenseModal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>{{ expenseModal.editing ? '編輯支出' : '記一筆支出' }}</h3>
+          <button @click="closeExpenseModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">日期
+            <input type="date" v-model="expenseForm.date" class="m-input">
+          </label>
+          <label class="field">類別
+            <select v-model="expenseForm.category" class="m-input">
+              <option v-for="c in categories" :key="c.label" :value="c.label">{{ c.label }}</option>
+            </select>
+          </label>
+          <div class="field-row">
+            <label class="field">金額
+              <input type="number" min="0" step="0.01" v-model.number="expenseForm.amount" class="m-input" inputmode="decimal" placeholder="0">
+            </label>
+            <label class="field">貨幣
+              <select v-model="expenseForm.currency" class="m-input">
+                <option v-for="c in currencies" :key="c.code" :value="c.code">{{ c.code }}</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">付款方式（現金 / 信用卡 / AlipayHK / PayPay）
+            <select v-model="expenseForm.method" class="m-input">
+              <option v-for="m in paymentMethods" :key="m" :value="m">{{ m }}</option>
+            </select>
+          </label>
+          <label class="field">備註
+            <input v-model="expenseForm.note" class="m-input" placeholder="例如：夫子廟晚餐">
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-ghost flex-1" @click="closeExpenseModal">取消</button>
+          <button class="btn-primary flex-1" @click="saveExpense">儲存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 購物清單彈窗 ===== -->
+    <div v-if="shopModal.show" class="modal-mask" @click.self="closeShopModal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h3>{{ shopModal.editing ? '編輯購物項' : '新增購物項' }}</h3>
+          <button @click="closeShopModal">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">商品名稱
+            <input v-model="shopForm.name" class="m-input" placeholder="例如：Olive Young 護手霜">
+          </label>
+          <label class="field">圖片 URL（貼上圖片網址，可即時預覽）
+            <input v-model="shopForm.image" class="m-input" placeholder="https://example.com/photo.jpg" @input="shopImgError=false">
+            <img v-if="shopForm.image && !shopImgError" :src="shopForm.image" class="img-preview" @error="onImgError(null, $event)" alt="預覽">
+          </label>
+          <label class="field">商品連結 URL（可選）
+            <input v-model="shopForm.url" class="m-input" placeholder="https://...">
+          </label>
+          <div class="field-row">
+            <label class="field">數量
+              <input type="number" min="1" step="1" v-model.number="shopForm.qty" class="m-input">
+            </label>
+            <label class="field">備註
+              <input v-model="shopForm.note" class="m-input" placeholder="顏色 / 規格 / 預算">
+            </label>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn-ghost flex-1" @click="closeShopModal">取消</button>
+          <button class="btn-primary flex-1" @click="saveShop">儲存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Toast 提示 ===== -->
+    <div v-if="toastState.show" class="toast">{{ toastState.msg }}</div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   一、行程種子資料（取自使用者上傳的行程 Markdown / PDF，
+   日期、城市、時間、餐廳、交通、票價均如實整理；
+   lat/lng 為主要地標的約略座標，僅供 Naver 內嵌地圖標記，
+   實際導航請以 Naver 地圖搜尋結果為準）
+   ============================================================ */
+const TRIP = {
+  title: '南京·蘇州·上海·杭州·濟州·首爾',
+  dateRange: '2026/12/22 – 2027/01/05',
+  dateRangeShort: '12/22 – 01/05',
+  cityCount: 7,
+  days: [
+    /* ---------------- Day 1 · 12/22 週二 · 南京 ---------------- */
+    {
+      dayNo: 1, id: 'd1', date: '2026-12-22', md: '12/22', weekday: '週二', city: '南京', cityKey: 'nanjing',
+      title: '香港 → 南京（晚上落地）',
+      transport: [
+        { icon: 'plane', text: '✈️ HX220 香港 8:45 → 南京 23:20（機票約 HKD 2,803）' },
+        { icon: 'car', text: '🚗 祿口機場 → 美季雲熙酒店，約 40 分鐘，¥79' }
+      ],
+      stays: [
+        { name: '美季雲熙酒店（新街口德基廣場店）', note: '22/12–24/12 入住，約 ¥200/晚，兩晚 ¥400', url: 'http://dpurl.cn/NJrgiKmz' }
+      ],
+      stops: [
+        { time: '23:20', name: '南京祿口國際機場 → 酒店', type: 'transport', note: '機場到新街口約 40 分鐘，車費約 ¥79', mapQuery: '南京禄口国际机场', lat: 31.7420, lng: 118.8620 },
+        { time: '晚上', name: '古彭 7 隻羊鮮羊肉串（新街口店）', type: 'food', note: '羊肉白串、掌中寶、五花肉、肉腸、魷魚鬚、牛肉、蝦、土豆片、花菜、西葫蘆', mapQuery: '古彭7只羊鲜羊肉串 新街口店', url: 'http://xhslink.com/o/9hMlLiOXR3vB' }
+      ],
+      tips: ['深夜抵達，先確認酒店入住，並設好次日 9:00 出發鬧鐘', '機場到市區約 40 分鐘，深夜建議預約計程車或網約車']
+    },
+
+    /* ---------------- Day 2 · 12/23 週三 · 南京 ---------------- */
+    {
+      dayNo: 2, id: 'd2', date: '2026-12-23', md: '12/23', weekday: '週三', city: '南京', cityKey: 'nanjing',
+      title: '毗盧寺 · 明孝陵 · 新街口 · 夫子廟',
+      transport: [
+        { icon: 'car', text: '🚗 酒店 9:00 出發 → 毗盧寺，約 8 分鐘 ¥10' },
+        { icon: 'car', text: '🚗 毗盧寺 → 明孝陵 3 號門，約 8 分鐘 ¥10' },
+        { icon: 'car', text: '🚗 明孝陵 → 新街口，約 16 分鐘 ¥13' },
+        { icon: 'car', text: '🚗 新街口 → 老門東，約 20 分鐘 ¥16' },
+        { icon: 'car', text: '🚗 老門東 → 夫子廟，約 12 分鐘 ¥12' },
+        { icon: 'walk', text: '🚶 夫子廟 → 蜜雪冰城旗艦店，約 8 分鐘' }
+      ],
+      stays: [
+        { name: '美季雲熙酒店（新街口德基廣場店）', note: '22/12–24/12 入住', url: 'http://dpurl.cn/NJrgiKmz' }
+      ],
+      stops: [
+        { time: '09:30', name: '毗盧寺', type: 'sight', note: '9:30–11:00，南京古剎，可順遊梧桐大道', mapQuery: '毗卢寺 南京', lat: 32.0436, lng: 118.7872 },
+        { time: '11:00', name: '梧桐大道（陵園路）', type: 'sight', note: '11:00–11:20，梧桐樹蔭大道拍照', mapQuery: '南京梧桐大道 陵园路' },
+        { time: '11:20', name: '明孝陵', type: 'sight', note: '11:20–11:40，3 號門進、7 號門出，園內有鹿', mapQuery: '明孝陵', lat: 32.0603, lng: 118.8322 },
+        { time: '11:40', name: '中山陵（可路過拍照）', type: 'sight', note: '11:40–11:45，行程標註 pass，可能路過拍照', mapQuery: '中山陵', lat: 32.0617, lng: 118.8556 },
+        { time: '12:00', name: '美齡宮', type: 'sight', note: '12:00–12:20，門口拍照後打車去新街口', mapQuery: '美龄宫', lat: 32.0527, lng: 118.8389 },
+        { time: '12:45', name: '音樂台', type: 'sight', note: '12:45 前後，可看鴿子、順便點奶茶', mapQuery: '音乐台 南京', lat: 32.0556, lng: 118.8417 },
+        { time: '12:40', name: '新街口 · 德基廣場', type: 'shop', note: '12:40–16:30。德基負一樓超市（透明仁、薯骨炸雞、雪花芝士球、蜂蜜蒜香薯雞翅、無骨雞翅包蝦滑）；卡旺卡（徽州酒釀、手剝大橘）；chikawa 旗艦店、金粒門、泡泡瑪特、minisoland、二條商店；先鋒書店太遠可能 pass', mapQuery: '新街口 南京', lat: 32.0416, lng: 118.7786 },
+        { time: '17:00', name: '老門東', type: 'sight', note: '17:00–18:00，阿要小物集，歷史街區逛吃', mapQuery: '老门东', lat: 32.0186, lng: 118.7836 },
+        { time: '18:30', name: '夫子廟 · 味波小館', type: 'food', note: '18:30–20:30，茶香肉、宮保蝦球、土豆泥拌飯', mapQuery: '味波小馆 夫子庙' },
+        { time: '20:30', name: '秦淮河夜景', type: 'sight', note: '20:30–20:45，夫子廟段秦淮河散步', mapQuery: '秦淮河 夫子庙', lat: 32.0229, lng: 118.7889 },
+        { time: '20:45', name: '蜜雪冰城旗艦店', type: 'food', note: '晚上 11 點關門，注意營業時間', mapQuery: '蜜雪冰城旗舰店 南京夫子庙' }
+      ],
+      tips: ['明孝陵建議 3 號門進、7 號門出，少走回頭路', '德基廣場負一樓超市可買伴手禮；夫子廟餐廳先看排隊情況', '備選美食：蓮湖糕團店、汻阿姨糕團店、頌福樓（苜蓿園店）、對氏蒸兒糕、三姐酒醵']
+    },
+
+    /* ---------------- Day 3 · 12/24 週四 · 南京 → 蘇州 ---------------- */
+    {
+      dayNo: 3, id: 'd3', date: '2026-12-24', md: '12/24', weekday: '週四', city: '南京→蘇州', cityKey: 'nanjing',
+      title: '紅山動物園 → 高鐵赴蘇州',
+      transport: [
+        { icon: 'car', text: '🚗 酒店 10:00 出發 → 紅山動物園，約 25 分鐘 ¥20' },
+        { icon: 'car', text: '🚗 動物園 → 南京南站，約 12 分鐘 ¥10' },
+        { icon: 'train', text: '🚄 南京 → 蘇州 18:00–19:12，約 1.12 小時，¥107' },
+        { icon: 'car', text: '🚗 蘇州站 → 山塘街酒店，約 16 分鐘 ¥12' }
+      ],
+      stays: [
+        { name: '山塘河畔·古城門文化酒店（蘇州山塘街店）', note: '24/12–26/12 入住，約 ¥140/晚，兩晚 ¥280', url: 'http://dpurl.cn/OTJ7rK8z' }
+      ],
+      stops: [
+        { time: '10:00', name: '便利店寄存行李', type: 'transport', note: '動物園附近便利店寄存，可問老闆能否代收外賣', mapQuery: '南京红山森林动物园 附近便利店' },
+        { time: '08:30', name: '紅山森林動物園', type: 'sight', note: '門票 ¥35；營業 8:30–16:30。南門→新區→放牛山→亞洲靈長區→岡瓦納→象→兩棲爬行館→高黎貢→考拉館；美食廣場用餐；大紅山細尾獴/貓科星球/熊谷/虎館/獼猴世界；小紅山唐家河/熱帶鳥館/犀鳥雨林/鸚鵡/珍禽園/鶴→大熊貓→北門出', mapQuery: '南京红山森林动物园', lat: 32.0936, lng: 118.8036, url: 'https://e.doubao.com/s/RmJoysEWoPQ/' },
+        { time: '中午', name: '七家灣鍋貼', type: 'food', note: '牛肉鍋貼（5/10 個）', mapQuery: '七家湾锅贴 南京' },
+        { time: '下午', name: '有夠贊雞排', type: 'food', note: '超厚雞排，一人一塊；可點外賣到寄存行李處', mapQuery: '有够赞鸡排 南京' },
+        { time: '18:00', name: '南京南站 → 蘇州站', type: 'transport', note: '高鐵 18:00–19:12，約 1h12m，¥107', mapQuery: '南京南站', lat: 31.9672, lng: 118.7964 },
+        { time: '19:30', name: '山塘街夜景', type: 'sight', note: '約七點半到酒店，可出去逛山塘街夜景，很多店還開', mapQuery: '山塘街 苏州', lat: 31.3256, lng: 120.6026 },
+        { time: '晚上', name: '鑫震源生煎（外賣）', type: 'food', note: '蟹黃蝦滑生煎、大蝦生煎；另可選弄堂餛飩（無外賣）、蘇式麵、雞腳旮旯（逛街看到可買）', mapQuery: '鑫震源生煎 山塘街' }
+      ],
+      tips: ['動物園 8:30 開門、16:30 閉園，建議早到並按南門進、北門出的路線', '高鐵票建議提前購買；行李可寄存便利店', '蘇州酒店約 19:30 後可逛山塘街夜景']
+    },
+
+    /* ---------------- Day 4 · 12/25 週五 · 蘇州 ---------------- */
+    {
+      dayNo: 4, id: 'd4', date: '2026-12-25', md: '12/25', weekday: '週五', city: '蘇州', cityKey: 'suzhou',
+      title: '西園寺 · 山塘街 · 觀前街 · 平江路',
+      transport: [
+        { icon: 'car', text: '🚗 酒店 9:00 出發 → 西園寺，約 20 分鐘 $12' },
+        { icon: 'boat', text: '🚢 西園寺碼頭 → 山塘街，約 20 分鐘 ¥25.9（提前一天網購票）' },
+        { icon: 'metro', text: '🚇 地鐵 2 號線 廣濟南路 → 臨頓路，約 30 分鐘 ¥2' },
+        { icon: 'car', text: '🚗 平江路 → 酒店，約 30 分鐘 $2' }
+      ],
+      stays: [
+        { name: '山塘河畔·古城門文化酒店（蘇州山塘街店）', note: '24/12–26/12 入住', url: 'http://dpurl.cn/OTJ7rK8z' }
+      ],
+      stops: [
+        { time: '09:30', name: '西園寺', type: 'sight', note: '9:30–11:00；門票 ¥5（門口二維碼購票，無需預約，學生證可問免費）。南門入、其他門只能出；觀音麵/吉祥麵 ¥15、如意麵 ¥10（素麵 8:00–15:00）；貓貓符 9:30 開、數羅漢、撸貓、投硬幣', mapQuery: '西园寺 苏州', lat: 31.3186, lng: 120.5864, url: 'http://xhslink.com/o/6ze1uZ5UWZT' },
+        { time: '上午', name: '留園（可選）', type: 'sight', note: '行程路線提及，若時間充裕可順遊；西園寺碼頭可乘船直達山塘街', mapQuery: '留园 苏州', lat: 31.3292, lng: 120.5847 },
+        { time: '11:00', name: '西園寺碼頭乘船 → 山塘街', type: 'transport', note: '船程約 20 分鐘 ¥25.9，提前一天在網上買票（西園寺碼頭—山塘街）', mapQuery: '西园寺码头 苏州' },
+        { time: '11:30', name: '山塘街（午餐 + 小吃）', type: 'food', note: '11:30–14:30。午餐滿桂芳蘇幫菜（松鼠桂魚、響油鱔糊、清炒蘆葦根、蒜蓉粉絲蝦、梅乾菜排骨）；小吃：姜記大排（加年糕）、沈萬三滷味、萬三蹄梅花糕（芋泥味注意燙）、江南蟹殼皇、馬棟佩燒麥（香菇味，地鐵 3 號口旁）；過橋有榮陽樓油汆團子、過橋豆腐', mapQuery: '山塘街 苏州', lat: 31.3256, lng: 120.6026 },
+        { time: '15:00', name: '觀前街', type: 'shop', note: '15:00–17:00。蘇外婆（紅燒肉、椒鹽排條/紙包雞翅）；黃天源海棠餅/板栗餅、采芝齋鹹蛋黃肉鬆月餅、葉受和牛舌酥', mapQuery: '观前街 苏州', lat: 31.3169, lng: 120.6236 },
+        { time: '17:20', name: '平江路', type: 'sight', note: '17:20–19:30。貓的天空之城；李百蟹蟹黃麵、團小滿（香橙排骨、熟醉蝦、蟹釀橙）；余豐堂芋泥麻薯冰淇淋、浮山茉莉花花雪糕、啞巴生煎、雞腳旮旯', mapQuery: '平江路 苏州', lat: 31.3206, lng: 120.6272, url: 'http://xhslink.com/o/AfilzQMQeRm' },
+        { time: '傍晚', name: '報恩寺（北寺塔，可選）', type: 'sight', note: '17:30 後不能入園、19:00 點燈、19:15 不能入園；平江路打車約 10 分鐘，太晚可不去', mapQuery: '报恩寺 苏州', lat: 31.3089, lng: 120.6256 }
+      ],
+      tips: ['西園寺素麵供應到 15:00，建議早到；船票提前一天購買', '報恩寺入園與點燈時間嚴格，太晚就放棄', '平江路小吃多，建議分食；返程打車回酒店']
+    },
+
+    /* ---------------- Day 5 · 12/26 週六 · 烏鎮 ---------------- */
+    {
+      dayNo: 5, id: 'd5', date: '2026-12-26', md: '12/26', weekday: '週六', city: '烏鎮', cityKey: 'wuzhen',
+      title: '蘇州 → 烏鎮西柵（夜景）',
+      transport: [
+        { icon: 'bus', text: '🚌 蘇州 → 烏鎮 12:00 班車，約 ¥55（10:00 起、11:00 出門、12:00 退房）' }
+      ],
+      stays: [
+        { name: '如家商旅酒店（桐鄉烏鎮西柵風景區店）', note: '約 $145；14:30 到店寄存行李/辦入住，未到入住時間先放行李', url: 'https://www.trip.com/w/AtFEuVGtyW2' }
+      ],
+      stops: [
+        { time: '14:30', name: '如家商旅酒店（烏鎮西柵店）', type: 'hotel', note: '寄存行李或辦理入住', mapQuery: '如家商旅酒店 桐乡乌镇西栅风景区店' },
+        { time: '14:45', name: '書生羊肉麵（午餐）', type: 'food', note: '14:45–15:45，先吃飽再逛', mapQuery: '书生羊肉面 乌镇西栅' },
+        { time: '16:00', name: '草木本色染坊', type: 'sight', note: '16:00–16:45，藍印花布打卡、體驗扎染髮圈', mapQuery: '草木本色染坊 乌镇', lat: 30.7472, lng: 120.4897 },
+        { time: '16:50', name: '烏鎮郵局', type: 'shop', note: '16:50–17:25，寄明信片、蓋章', mapQuery: '乌镇邮局' },
+        { time: '17:30', name: '橋里橋茶樓', type: 'food', note: '17:30–18:10，網紅機位可能排隊，可只喝茶打卡', mapQuery: '桥里桥茶楼 乌镇西栅' },
+        { time: '18:20', name: '52 幢民宿晚餐', type: 'food', note: '18:20–19:20，炒雞、土豆絲、小河蝦；營業約 10:00–22:00，建議提前確認晚市截單時間', mapQuery: '52幢民宿 乌镇西栅', url: 'http://xhslink.com/o/1uQ0MgS8Vn6' },
+        { time: '19:30', name: '白蓮塔登高', type: 'sight', note: '19:30–20:00，俯瞰京杭運河與夜景', mapQuery: '白莲塔 乌镇西栅' },
+        { time: '20:00', name: '水劇場夜景', type: 'sight', note: '20:00–20:40，每 10 分鐘重播、每場約 5 分鐘，21:00 結束', mapQuery: '水剧场 乌镇西栅' },
+        { time: '20:40', name: '西柵夜景散步', type: 'sight', note: '20:40–21:30，景區約 22:00 停止入場，之後返酒店', mapQuery: '乌镇西栅景区', lat: 30.7472, lng: 120.4897 }
+      ],
+      tips: ['西柵門票 ¥120；景區約 22:00 停止入場，注意時間', '烏鎮→上海班車為次日 9:20，提前買票', '52 幢民宿晚市截單時間建議先電話確認']
+    },
+
+    /* ---------------- Day 6 · 12/27 週日 · 上海 ---------------- */
+    {
+      dayNo: 6, id: 'd6', date: '2026-12-27', md: '12/27', weekday: '週日', city: '上海', cityKey: 'shanghai',
+      title: '徐家匯 · 武康路 · 外灘夜景',
+      transport: [
+        { icon: 'bus', text: '🚌 烏鎮 → 上海 9:20 班車，約 ¥55' },
+        { icon: 'metro', text: '🚇 徐家匯（3 號口）→ 美羅城/武康大樓（交通大學站 7 號口），約 20 分鐘 ¥3' },
+        { icon: 'bus', text: '🚌 武康路 → 安福路 → 延慶路 → Oops! Store（淮海中路思南路），約 30 分鐘 ¥2' },
+        { icon: 'metro', text: '🚇 雁蕩路 → 南京路步行街（人民廣場 5 號口），約 20 分鐘 ¥3' },
+        { icon: 'car', text: '🚗 外灘 → 上海溫斯特度假酒店（國際旅遊度假區店），約 50 分鐘 ¥100' }
+      ],
+      stays: [
+        { name: '上海溫斯特度假酒店（國際旅遊度假區店）', note: '27/12–29/12 入住，約 $210/晚，兩晚 $420（原文日期誤寫 29/11，應為 29/12）', url: 'https://www.trip.com/m/' }
+      ],
+      stops: [
+        { time: '11:00', name: '徐家匯書院 → 徐家匯天主教堂', type: 'sight', note: '11:00–12:00，直接在書院二樓露台拍教堂', mapQuery: '徐家汇书院', lat: 31.1936, lng: 121.4336 },
+        { time: '12:00', name: '美羅城午餐（Guui）', type: 'food', note: '12:00–13:00，點雙人套餐；地下通道直達，順便看水晶球地標', mapQuery: '美罗城 上海', lat: 31.1956, lng: 121.4342 },
+        { time: '13:15', name: '武康大樓', type: 'sight', note: '13:15–13:35，地鐵交通大學站 7 號口，拍大樓', mapQuery: '武康大楼', lat: 31.2117, lng: 121.4372 },
+        { time: '13:35', name: '霸王茶姬武康路店 gelato', type: 'food', note: '13:35–13:50，到店點單，建議先看菜單', mapQuery: '霸王茶姬 武康路店' },
+        { time: '13:50', name: '武康路 Citywalk', type: 'sight', note: '13:50–14:30，沿武康路漫步', mapQuery: '武康路 上海' },
+        { time: '14:30', name: '安福路 → 延慶路', type: 'shop', note: '14:30–15:30，沿路逛小店、咖啡廳', mapQuery: '安福路 上海', lat: 31.2140, lng: 121.4420 },
+        { time: '15:45', name: 'Oops! Store（南昌路 53 號）', type: 'shop', note: '15:45–16:30，從延慶路一帶過去，南昌路慢逛', mapQuery: 'Oops! Store 南昌路53号' },
+        { time: '16:35', name: '味香齋（雁蕩路店）', type: 'food', note: '16:35–17:20，雁蕩路 14 號，招牌麻醬麵 + 小牛湯；飯點可能拼桌排隊，營業約到 21:00', mapQuery: '味香斋 雁荡路店' },
+        { time: '17:30', name: '南京路步行街', type: 'shop', note: '17:30–19:30，慢慢逛、吃小吃', mapQuery: '南京路步行街', lat: 31.2356, lng: 121.4756 },
+        { time: '19:30', name: '南京路走到外灘', type: 'sight', note: '19:30–19:45，約 10 分鐘，看黃浦江夜景與陸家嘴天際線', mapQuery: '外滩 上海', lat: 31.2406, lng: 121.4906 },
+        { time: '19:45', name: '外灘 / 北外灘夜景（二選一）', type: 'sight', note: '19:45–20:30，經典打卡選外灘；想人少一點可去北外灘', mapQuery: '北外滩 上海' },
+        { time: '20:30', name: '彭浦一炸（外賣）', type: 'food', note: '20:30 後外賣平台找最近門店，確認配送範圍（彭浦一炸崇溪店），炸雞腿好吃', mapQuery: '彭浦一炸 上海' }
+      ],
+      tips: ['⚠️ 出發去韓國前三天，需在 e-Arrival Card 網站填寫電子入境卡：https://www.e-arrivalcard.go.kr/portal/main/index.do?locale=CH ，郵件會收到 PDF', '上海酒店在國際旅遊度假區（迪士尼附近），晚上回酒店車程約 50 分鐘', '行李可寄存在徐家匯百腦匯（約 40 分鐘 ¥4）']
+    },
+
+    /* ---------------- Day 7 · 12/28 週一 · 上海迪士尼 ---------------- */
+    {
+      dayNo: 7, id: 'd7', date: '2026-12-28', md: '12/28', weekday: '週一', city: '上海', cityKey: 'shanghai',
+      title: '上海迪士尼樂園',
+      transport: [
+        { icon: 'metro', text: '🚇 酒店（國際旅遊度假區店）→ 上海迪士尼，建議早到' }
+      ],
+      stays: [
+        { name: '上海溫斯特度假酒店（國際旅遊度假區店）', note: '27/12–29/12 入住', url: 'https://www.trip.com/m/' }
+      ],
+      stops: [
+        { time: '07:00', name: '提前下載「上海迪士尼度假區」App', type: 'transport', note: '早享卡可提前 1 小時入園（7:00 開門）；早鳥票需提前 10 天購買預約入園日期', mapQuery: '上海迪士尼度假区', lat: 31.1434, lng: 121.6570 },
+        { time: '上午', name: '推薦遊玩順序', type: 'sight', note: '小矮人礦山車 → 熱力追蹤（動物城）→ 創極速光輪 → 地平線 → 加勒比海盜 → 小飛俠 → 冰雪奇緣歡唱盛會 → 胡迪（可跳過）→ 晶彩奇航（美人魚）→ 米奇童話書 → 皮克斯（18:00 關）', mapQuery: '上海迪士尼乐园' },
+        { time: '早餐', name: '米奇油墩子', type: 'food', note: '早餐 8:00–10:00，約 $35；位於七個小矮人礦山車門口對面、城堡後方右手邊', mapQuery: '米奇油墩子 上海迪士尼' },
+        { time: '午餐', name: '小熊維尼美食鋪', type: 'food', note: '牛肉蘑菇三明治 $78（礦山車旁邊）', mapQuery: '小熊维尼美食铺 上海迪士尼' },
+        { time: '午餐', name: '琦妙美味屋', type: 'food', note: '宮保雞肉蘑菇派約 ¥50', mapQuery: '琦妙美味屋 上海迪士尼' },
+        { time: '午餐', name: '林間小炊屋', type: 'food', note: '酸蘿蔔老鴨湯 $70，城堡旁邊', mapQuery: '林间小炊屋 上海迪士尼' },
+        { time: '晚上', name: '皮諾丘鄉村廚房', type: 'food', note: '烤牛肉披薩 ¥119，可吃套餐', mapQuery: '皮诺丘乡村厨房 上海迪士尼' }
+      ],
+      tips: ['門票約 ¥750/人；提前下載官方 App 看排隊時間與演出場次', '早享卡/早鳥票規則以官方 App 與購票頁為準', '皮克斯區約 18:00 關閉，注意安排順序']
+    },
+
+    /* ---------------- Day 8 · 12/29 週二 · 杭州 → 濟州島 ---------------- */
+    {
+      dayNo: 8, id: 'd8', date: '2026-12-29', md: '12/29', weekday: '週二', city: '杭州→濟州', cityKey: 'hangzhou',
+      title: '靈隱寺 · 西湖 · 晚班機飛濟州',
+      transport: [
+        { icon: 'car', text: '🚗 酒店 7:25 出發 → 上海南站北進站口，約 40 分鐘 ¥70' },
+        { icon: 'train', text: '🚄 上海 → 杭州 8:29–10:13，約 2h23.5m，¥24（硬座）' },
+        { icon: 'car', text: '🚗 杭州東站 → 靈隱寺，約 25 分鐘 ¥20' },
+        { icon: 'car', text: '🚗 靈隱寺 → 望湖小館，約 20 分鐘 ¥20' },
+        { icon: 'car', text: '🚗 斷橋殘雪 → 花港觀魚，約 10 分鐘 ¥14' },
+        { icon: 'car', text: '🚗 花港觀魚 → 蕭山機場，約 40 分鐘 ¥60' },
+        { icon: 'plane', text: '✈️ 杭州 → 濟州島 9C8623 19:55–22:30（HGH T4 → CJU），約 $715；提前 1.5–2 小時到' }
+      ],
+      stays: [
+        { name: '海港酒店濟州（Harbor Hotel Jeju）', note: '29/12–31/12 入住，約 $350/晚，兩晚 $700', url: 'https://www.trip.com/w/3xSM9SiExW2' }
+      ],
+      stops: [
+        { time: '10:50', name: '靈隱寺', type: 'sight', note: '10:50–14:00；觀光車約 $10（地圖搜尋「靈隱寺隱市」，就在正門對面）；上下山可坐纜車到財神廟；杭州靈隱飛來峰小程序提前預約', mapQuery: '灵隐寺 杭州', lat: 30.2417, lng: 120.1014, url: 'http://xhslink.com/o/95JseEANvm6' },
+        { time: '14:30', name: '望湖小館（午餐）', type: 'food', note: '14:30–17:00，叫花雞、東坡肉、龍井蝦仁', mapQuery: '望湖小馆 杭州', url: 'http://xhslink.com/o/34wq2lEKm3R' },
+        { time: '傍晚', name: '斷橋殘雪 → 花港觀魚', type: 'sight', note: '斷橋殘雪步行至花港觀魚，西湖傍晚散步', mapQuery: '断桥残雪 杭州', lat: 30.2594, lng: 120.1486 },
+        { time: '18:00', name: '杭州蕭山國際機場 T4', type: 'transport', note: '18:00 到機場；花港觀魚打車約 40 分鐘 ¥60', mapQuery: '杭州萧山国际机场', lat: 30.2295, lng: 120.4344 },
+        { time: '18:30', name: '秀一炸雞（機場 3003/3004 號）', type: 'food', note: '柑橘 + 醬油口味、芝士鮑魚；落地後 15 分鐘車程', mapQuery: '秀一炸鸡 杭州萧山机场' },
+        { time: '22:30', name: '濟州國際機場 → 海港酒店', type: 'transport', note: '3 號門（P1）出來過馬路前行約 100m，可見計程車排隊隊伍', mapQuery: '济州国际机场', naver: '제주공항', lat: 33.5061, lng: 126.4928 }
+      ],
+      tips: ['靈隱寺/飛來峰建議提前在小程序預約；觀光車與纜車另計', '晚班機 19:55 起飛，建議 18:00 前到機場', '濟州機場計程車在 3 號門 P1 對面排隊']
+    },
+    /* ---------------- Day 9 · 12/30 週三 · 濟州島 ---------------- */
+    {
+      dayNo: 9, id: 'd9', date: '2026-12-30', md: '12/30', weekday: '週三', city: '濟州島', cityKey: 'jeju',
+      title: '保健路 · 免稅店 · 東門市場',
+      transport: [
+        { icon: 'bus', text: '🚌 金賞豬蹄：巴士 434/434-1，約 42 分鐘' },
+        { icon: 'bus', text: '🚌 麥穗肥腸：巴士 320/325-1/360/366，約 22 分鐘' },
+        { icon: 'bus', text: '🚌 Olive Young：巴士 320/365-1，約 18 分鐘' },
+        { icon: 'bus', text: '🚌 烤黑豬肉：巴士 365-1，約 54 分鐘' },
+        { icon: 'bus', text: '🚌 Hugely Jeju：巴士 310-1/311-1/355-1 約 40 分鐘；410-2/412 約 19 分鐘' },
+        { icon: 'bus', text: '🚌 東門市場 → 酒店：巴士 410-2，約 18 分鐘' }
+      ],
+      stays: [
+        { name: '海港酒店濟州（Harbor Hotel Jeju）', note: '29/12–31/12 入住', url: 'https://www.trip.com/w/3xSM9SiExW2' }
+      ],
+      stops: [
+        { time: '10:20', name: '酒店出發', type: 'transport', note: '10:20 出門，先往金賞豬蹄', mapQuery: '海港酒店济州' },
+        { time: '11:00', name: '金賞豬蹄', type: 'food', note: '11:00 開門；巴士 434/434-1 約 42 分鐘', mapQuery: '金赏猪蹄 济州岛' },
+        { time: '中午', name: '濟州島保健路商圈', type: 'shop', note: '保健路一帶：肥腸 + 豬蹄餐廳、逛街', mapQuery: '济州岛保健路', naver: '제주 보건로', lat: 33.4950, lng: 126.4900 },
+        { time: '下午', name: '新羅免稅店（星星的店）', type: 'shop', note: '新羅免稅店後面的「星星的店」；可買大米甜品', mapQuery: '新罗免税店济州店', naver: '신라면세점 제주점', lat: 33.4969, lng: 126.4886 },
+        { time: '12:00', name: 'MakSoe / 麥穗肥腸（烤牛腸）', type: 'food', note: '12:00 開門；巴士 320/325-1/360/366 約 22 分鐘', mapQuery: 'MakSoe 麦穗肥肠 济州' },
+        { time: '下午', name: 'Olive Young（附近 Lotte Mart、Daiso）', type: 'shop', note: '巴士 320/365-1 約 18 分鐘；香氛 & 護手霜綠色好聞', mapQuery: 'Olive Young 济州', naver: '올리브영 제주' },
+        { time: '傍晚', name: '濟州烤黑豬肉', type: 'food', note: '巴士 365-1 約 54 分鐘', mapQuery: '济州岛烤黑猪肉', naver: '제주 흑돼지' },
+        { time: '晚上', name: 'Hugely Jeju 咖啡店（橘子主題）', type: 'food', note: '巴士 310-1/311-1/355-1 約 40 分鐘；若太晚就直接回酒店', mapQuery: 'Hugely Jeju 咖啡店' },
+        { time: '22:00', name: '東門市場（買宵夜）', type: 'shop', note: '營業至 24:00；橘子味餅乾在地下入口 10 或 12 號（最好 12 號），約 50 兩盒；二號門進去有中國姐姐也賣；410-2 約 18 分鐘回酒店', mapQuery: '济州东门市场', naver: '제주동문시장', lat: 33.5136, lng: 126.5236 }
+      ],
+      tips: ['東門市場營業到 24:00，宵夜可在這解決', '伴手禮可看 Aewol Sand 焦糖餅乾、濟州橘子餅乾', '七星街 CU 有優惠券，可先領取']
+    },
+
+    /* ---------------- Day 10 · 12/31 週四 · 濟州 → 首爾（跨年） ---------------- */
+    {
+      dayNo: 10, id: 'd10', date: '2026-12-31', md: '12/31', weekday: '週四', city: '濟州→首爾', cityKey: 'seoul',
+      title: '濟州 → 首爾 · 南山塔 · 東大門跨年',
+      transport: [
+        { icon: 'plane', text: '✈️ 濟州 → 首爾金浦 7C106 9:55–11:10（約 $472），提前 2 小時到機場' },
+        { icon: 'metro', text: '🚇 金浦機場 → 市區：5 號線 + bus 761/661，約 45 分鐘' },
+        { icon: 'bus', text: '🚌 酒店 → 南山塔：01A 約 6 分鐘 / 01B 約 12 分鐘；01A 到南山首爾塔約 35 分鐘' }
+      ],
+      stays: [
+        { name: 'Beyond Residence Jongno（鐘路）', note: '五晚約 $3,421.75（Agoda）', url: 'https://www.agoda.com/sh-app/nW7iOAJzFMC' }
+      ],
+      stops: [
+        { time: '09:55', name: '濟州國際機場 → 金浦國際機場', type: 'transport', note: '7C106 9:55–11:10；濟州機場會量行李箱/包包/背包高度', mapQuery: '济州国际机场', naver: '제주공항', lat: 33.5061, lng: 126.4928 },
+        { time: '12:30', name: '金浦機場 → 酒店（放行李）', type: 'transport', note: '預計 12:30–12:45 離開機場；5 號線 + bus 761/661 約 45 分鐘；16:15–16:25 到酒店放行李', mapQuery: '金浦国际机场', naver: '김포공항', lat: 37.5586, lng: 126.8023 },
+        { time: '13:40', name: '豬蹄永登浦 2 號店', type: 'food', note: '13:40–15:30 午餐；5 號線約 34 分鐘', mapQuery: '猪蹄永登浦2号店', naver: '족발 영등포', lat: 37.5250, lng: 126.9010 },
+        { time: '16:15', name: 'Beyond Residence Jongno 放行李', type: 'hotel', note: '01A 約 6 分鐘、01B 約 12 分鐘到南山首爾塔方向', mapQuery: 'Beyond Residence Jongno Seoul' },
+        { time: '17:10', name: '南山首爾塔（N 首爾塔）', type: 'sight', note: '17:10–17:50；01A 約 35 分鐘；01A 亦經景福宮/國立民俗博物館', mapQuery: 'N首尔塔', naver: 'N서울타워', lat: 37.5512, lng: 126.9882 },
+        { time: '21:25', name: '光化門聖誕集市', type: 'sight', note: '21:25–22:30；7025+301、3 號線+4 號線、7212 可達', mapQuery: '光化门', naver: '광화문', lat: 37.5720, lng: 126.9769 },
+        { time: '23:00', name: '東大門設計廣場（DDP）跨年', type: 'sight', note: '23:00 起；步行約 36 分鐘或地鐵 5 號線約 14 分鐘；之後回酒店', mapQuery: '东大门设计广场', naver: '동대문디자인플라자', lat: 37.5665, lng: 127.0093 }
+      ],
+      tips: ['托運行李長闊高總和上限 158cm；隨身 30×15×40cm；手提 55×40×20cm', '跨年人潮多，返程地鐵/巴士可能擁擠，提前查好末班車', '首爾住宿為鐘路 Beyond Residence，後續幾天均住此']
+    },
+
+    /* ---------------- Day 11 · 1/1 週五 · 聖水洞 ---------------- */
+    {
+      dayNo: 11, id: 'd11', date: '2027-01-01', md: '1/1', weekday: '週五', city: '首爾', cityKey: 'seoul',
+      title: '聖水洞 · 首爾林 · 咖啡與購物',
+      transport: [
+        { icon: 'metro', text: '🚇 10:00 出門；5 號線乙支路 4 街站 → 轉 2 號線纛島站，約 37 分鐘' },
+        { icon: 'walk', text: '🚶 聖水洞店舖密集，以步行串聯；約 21:15 回酒店（地鐵約 37 分鐘）' }
+      ],
+      stays: [
+        { name: 'Beyond Residence Jongno（鐘路）', note: '五晚約 $3,421.75', url: 'https://www.agoda.com/sh-app/nW7iOAJzFMC' }
+      ],
+      stops: [
+        { time: '10:40', name: 'Hanip 貝果 Seongsu 店', type: 'food', note: '10:40–11:00，買貝果當早餐；步行 9 分鐘', mapQuery: 'Hanip Bagel Seongsu', naver: '한입 베이글 성수' },
+        { time: '11:10', name: '炸豬排工房 Seongsu 店', type: 'food', note: '11:10–12:00 午餐', mapQuery: '炸猪排工房 圣水' },
+        { time: '12:15', name: '製造 By Seongsu', type: 'shop', note: '12:15–12:35；步行 11 分鐘', mapQuery: '制造 By Seongsu' },
+        { time: '12:40', name: 'Rolli Day 首爾林', type: 'food', note: '12:40–13:00；步行 3 分鐘', mapQuery: 'Rolli Day 首尔林' },
+        { time: '13:00', name: 'Rafre Fruit Seongsu（千層草莓蛋糕）', type: 'food', note: '13:00–13:30；步行 2 分鐘', mapQuery: 'Rafre Fruit 圣水' },
+        { time: '13:50', name: 'Meita 王雞蛋蛋撻', type: 'food', note: '13:50–14:05，買蛋撻走着吃；步行約 20 分鐘', mapQuery: 'Meita 王鸡蛋蛋挞 圣水' },
+        { time: '14:06', name: 'Milky 店 Seongsu（雪糕/黃油餅乾）', type: 'food', note: '14:06–14:16；步行 1 分鐘', mapQuery: 'Milky 圣水店' },
+        { time: '14:20', name: 'EGO By Showroom', type: 'shop', note: '14:20–14:35 逛街；步行 2 分鐘', mapQuery: 'EGO By Showroom Seongsu' },
+        { time: '14:40', name: 'Kinfolk Seongsu 旗艦店（香水）', type: 'shop', note: '14:40–15:00；步行 4 分鐘', mapQuery: 'Kinfolk Seongsu', naver: '킨폴크 성수' },
+        { time: '15:02', name: 'Darimmak（小熊麵包）', type: 'food', note: '15:02–15:17；步行 1 分鐘', mapQuery: 'Darimmak 圣水' },
+        { time: '15:20', name: "Kim's Delirt / Kim Siru Seongsu（冬甩）", type: 'food', note: '15:20–15:35；步行 1 分鐘', mapQuery: "Kim's Delirt Seongsu" },
+        { time: '15:40', name: '歐利芙洋 N Seongsu', type: 'shop', note: '15:40–16:10；查詢快閃（好像有測膚色）；步行 2 分鐘', mapQuery: 'Olive Young N Seongsu', naver: '올리브영 성수' },
+        { time: '16:20', name: 'Solsot Seongsu 店（飯）', type: 'food', note: '16:20–17:20 晚餐；步行 2 分鐘', mapQuery: 'Solsot Seongsu' },
+        { time: '17:30', name: 'Heteuraseu Seongsu（香膏）', type: 'shop', note: '17:30–17:50；穿搭帶花給店員看有禮物；步行 4 分鐘', mapQuery: 'Heteuraseu 圣水' },
+        { time: '18:00', name: 'Mipi 商店首爾', type: 'shop', note: '18:00–18:20；步行 3 分鐘', mapQuery: 'Mipi 商店首尔' },
+        { time: '18:25', name: 'NaganonSEOUL', type: 'shop', note: '18:25–18:45；步行 4 分鐘', mapQuery: 'NaganonSEOUL' },
+        { time: '18:55', name: '潛水橋家 Seongsu 直營店', type: 'food', note: '18:55–19:55；步行 7 分鐘', mapQuery: '潜水桥家 圣水直营店' },
+        { time: '20:15', name: '現代鯽魚形餅', type: 'food', note: '20:15–20:30；步行 15 分鐘', mapQuery: '现代鲫鱼形饼 圣水' },
+        { time: '21:15', name: '返回酒店', type: 'transport', note: '地鐵約 37 分鐘，約 21:15 抵達', mapQuery: 'Beyond Residence Jongno Seoul' }
+      ],
+      tips: ['聖水洞以步行串聯，建議穿舒適鞋子', '首爾林附近可順路拍照；店舖打烊時間不一，留意行程時間', '晚間返程地鐵約 37 分鐘，注意末班車']
+    },
+
+    /* ---------------- Day 12 · 1/2 週六 · 弘大 ---------------- */
+    {
+      dayNo: 12, id: 'd12', date: '2027-01-02', md: '1/2', weekday: '週六', city: '首爾', cityKey: 'seoul',
+      title: '弘大 · 延南洞 · 漢江夜景',
+      transport: [
+        { icon: 'metro', text: '🚇 9:40 出發；5 號線 + 172/171 巴士，約 22 分鐘' },
+        { icon: 'bus', text: '🚌 弘大 → 想像空間大廈：6 號線 + 5 號線，約 30 分鐘' },
+        { icon: 'bus', text: '🚌 漢江 → 酒店：5 號線 + 370，約 45 分鐘；麻浦 16 約 10 分鐘，盡量趕 7:41 班車' }
+      ],
+      stays: [
+        { name: 'Beyond Residence Jongno（鐘路）', note: '五晚約 $3,421.75', url: 'https://www.agoda.com/sh-app/nW7iOAJzFMC' }
+      ],
+      stops: [
+        { time: '10:30', name: '我認定的雞新村店（加粉條）', type: 'food', note: '10:30–12:00；7011/273 約 10 分鐘，或步行 16 分鐘', mapQuery: '我认定的鸡新村店 弘大' },
+        { time: '12:10', name: '摩寧格勞利', type: 'shop', note: '12:10–12:30；步行 5 分鐘', mapQuery: '摩宁格劳利 弘大' },
+        { time: '12:35', name: 'Object Seogyo 店 / Clip 俱樂部', type: 'shop', note: '12:35–13:05；步行 4 分鐘', mapQuery: 'Object Seogyo 弘大' },
+        { time: '13:09', name: '小 Rideul', type: 'shop', note: '13:09–13:25；步行 1 分鐘', mapQuery: '小Rideul 弘大' },
+        { time: '13:26', name: 'Subako 弘大店', type: 'shop', note: '13:26 起；步行 3 分鐘', mapQuery: 'Subako 弘大店' },
+        { time: '13:17', name: 'Deoki 世界', type: 'shop', note: '13:17–13:27；步行 1 分鐘', mapQuery: 'Deoki 世界 弘大' },
+        { time: '13:28', name: 'VICXXO', type: 'shop', note: '13:28–13:38；步行 4 分鐘', mapQuery: 'VICXXO 弘大' },
+        { time: '13:42', name: '多來米樂園 / 2 號店', type: 'shop', note: '13:42–14:28；步行 1 分鐘', mapQuery: '多来米乐园 弘大' },
+        { time: '13:30', name: 'AK PLAZA 弘大', type: 'shop', note: '13:30–14:30 商場；步行 5 分鐘', mapQuery: 'AK PLAZA 弘大', naver: 'AK플라자 홍대' },
+        { time: '14:35', name: 'Gunyangi X 製造 By Pop Up / 製造 By 弘大', type: 'shop', note: '14:35–14:55（22:00 關）；步行 4 分鐘', mapQuery: '制造By弘大' },
+        { time: '15:00', name: 'Chani Bear 站（Mandong 糕點延南店）', type: 'shop', note: '15:00–15:20（20:30 關）；Mandong 糕點延南店步行 5 分鐘', mapQuery: 'Chani Bear 延南洞' },
+        { time: '15:22', name: 'Hey Day 延南', type: 'shop', note: '15:22–15:37；步行 1 分鐘，留意打烊時間', mapQuery: 'Hey Day 延南' },
+        { time: '15:37', name: 'Geulliming Day', type: 'shop', note: '15:37–15:52（21:00 關）；步行 10 分鐘', mapQuery: 'Geulliming Day 延南' },
+        { time: '16:02', name: 'Chyu Play', type: 'shop', note: '16:02–16:17；步行 7 分鐘', mapQuery: 'Chyu Play 弘大' },
+        { time: '16:24', name: '歐利芙洋弘大城', type: 'shop', note: '16:24–17:24；步行 2 分鐘', mapQuery: 'Olive Young 弘大', naver: '올리브영 홍대' },
+        { time: '16:26', name: 'Kakao Friends 弘大旗艦店', type: 'shop', note: '16:26–17:06；步行 10 分鐘', mapQuery: 'Kakao Friends 弘大旗舰店', naver: '카카오프렌즈 홍대' },
+        { time: '17:06', name: 'Doma 弘大總店烤肉（需 Naver 提前預約）', type: 'food', note: '17:06–18:10；步行 1 分鐘；⚠️ 需在 Naver 地圖提前預約', mapQuery: 'Doma 弘大总店烤肉', naver: '도마 홍대' },
+        { time: '18:02', name: 'Aland 弘大店', type: 'shop', note: '18:02–18:42；步行 5 分鐘', mapQuery: 'Aland 弘大店', naver: '에이랜드 홍대' },
+        { time: '18:57', name: '想像空間大廈', type: 'shop', note: '18:57–19:45；6 號線 + 5 號線約 30 分鐘', mapQuery: '想像空间大厦 首尔' },
+        { time: '19:52', name: 'Mary More', type: 'shop', note: '19:52–20:12（20:30 關）', mapQuery: 'Mary More 弘大' },
+        { time: '20:30', name: '漢江夜景（若首日已去則 pass）', type: 'sight', note: '20:30–21:30；5 號線 + 370 約 45 分鐘；可看漢江貓咪', mapQuery: '汉江 首尔', naver: '한강', lat: 37.5280, lng: 126.9320 },
+        { time: '晚上', name: 'Chakhan 肥腸夜宵（可選）', type: 'food', note: '飽的話可在附近逛逛再吃；麻浦 16 約 10 分鐘回酒店，盡量趕 7:41 班車', mapQuery: 'Chakhan 肥肠 弘大' },
+        { time: '20:00', name: 'Subako / Subako2 / Hokori 商店', type: 'shop', note: '全部約 20:00 關；Yeccha Yechya 18:40 最後點餐', mapQuery: 'Subako 弘大' }
+      ],
+      tips: ['⚠️ Doma 弘大總店烤肉需用 Naver 地圖提前預約', '弘大/延南洞店舖多在 20:00–22:00 打烊，注意時間', '漢江若 Day10 已去可 pass；返程盡量趕 7:41 麻浦 16 班車']
+    },
+
+    /* ---------------- Day 13 · 1/3 週日 · 南大门 → 明洞 → 广藏 → 东大门 ---------------- */
+    {
+      dayNo: 13, id: 'd13', date: '2027-01-03', md: '1/3', weekday: '週日', city: '首爾', cityKey: 'seoul',
+      title: '南門市場 · 明洞 · 廣藏市場 · 東大門',
+      transport: [
+        { icon: 'bus', text: '🚌 9:30 出門；262/143 巴士往南門市場' },
+        { icon: 'bus', text: '🚌 明洞 → 廣藏市場：143/103/262/201，約 17 分鐘' },
+        { icon: 'walk', text: '🚶 廣藏市場 → 東大門綜合市場步行約 9 分鐘；東大門 → 酒店約 12 分鐘' }
+      ],
+      stays: [
+        { name: 'Beyond Residence Jongno（鐘路）', note: '五晚約 $3,421.75', url: 'https://www.agoda.com/sh-app/nW7iOAJzFMC' }
+      ],
+      stops: [
+        { time: '09:50', name: '南門市場蔬菜餡餅', type: 'food', note: '9:50–10:10（可能排隊，約 20 分鐘）；地下街 2 號出口有紅豆糖餅；零食店 스낵월드 남대문점 2호점', mapQuery: '南大门市场 首尔', naver: '남대문시장', lat: 37.5590, lng: 126.9750 },
+        { time: '10:12', name: '快餐世界南門 2 號店', type: 'food', note: '10:12–10:22；步行 2 分鐘', mapQuery: '快餐世界 南大门' },
+        { time: '10:26', name: '新世界百貨商店總店', type: 'shop', note: '10:26–10:56；步行 4 分鐘', mapQuery: '新世界百货总店 首尔' },
+        { time: '11:00', name: 'Isaac 吐司明洞店', type: 'food', note: '11:00–11:10；步行 4 分鐘', mapQuery: 'Isaac Toast 明洞', naver: '이삭토스트 명동' },
+        { time: '11:12', name: 'SPAO 明洞店', type: 'shop', note: '11:12–11:42；步行 2 分鐘', mapQuery: 'SPAO 明洞店' },
+        { time: '11:45', name: 'Mimi Line 明洞店（飾品）', type: 'shop', note: '11:45–12:25；步行 3 分鐘', mapQuery: 'Mimi Line 明洞' },
+        { time: '12:27', name: 'Bapeu Almond 商店明洞 1 號店（HBAF 堅果）', type: 'shop', note: '12:27–12:37；步行 2 分鐘', mapQuery: 'HBAF 明洞' },
+        { time: '12:39', name: '黃油店明洞中央店', type: 'shop', note: '12:39–12:49；步行 2 分鐘', mapQuery: '黄油店 明洞' },
+        { time: '12:51', name: '愛特寶斯明洞中央店', type: 'shop', note: '12:51–13:01；步行 2 分鐘', mapQuery: '爱特宝斯 明洞' },
+        { time: '13:02', name: 'O 鏡片明洞中央店（OLENS）', type: 'shop', note: '13:02–13:12；步行 1 分鐘', mapQuery: 'OLENS 明洞' },
+        { time: '13:13', name: '小雞紫菜包飯明洞店', type: 'food', note: '13:13–13:43；步行 1 分鐘', mapQuery: '小鸡紫菜包饭 明洞' },
+        { time: '13:45', name: '香港飯店 0410 明洞店（午餐）', type: 'food', note: '13:45–15:05（約 80 分鐘）；先吃飯再逛街', mapQuery: '香港饭店0410 明洞', naver: '홍콩반점0410 명동' },
+        { time: '15:06', name: 'Lucky 商店（便宜零食）', type: 'shop', note: '15:06–15:16；步行 1 分鐘', mapQuery: 'The Lucky store 明洞' },
+        { time: '15:17', name: '大創明洞總店', type: 'shop', note: '15:17–15:32；步行 1 分鐘', mapQuery: '大创明洞总店', naver: '다이소 명동' },
+        { time: '15:34', name: 'MLB 明洞中央店', type: 'shop', note: '15:34–15:44；步行 1 分鐘', mapQuery: 'MLB 明洞中央店' },
+        { time: '15:45', name: '阿迪達斯品牌旗艦首爾', type: 'shop', note: '15:45–15:55；選三條杠，不要去三葉草（態度不好）；步行 2 分鐘', mapQuery: '阿迪达斯旗舰 明洞' },
+        { time: '15:56', name: '歐利芙洋中央明洞城', type: 'shop', note: '15:56–16:26；步行 1 分鐘', mapQuery: 'Olive Young 明洞', naver: '올리브영 명동' },
+        { time: '16:27', name: 'Hemeko 明洞店', type: 'shop', note: '16:27–16:37；步行 1 分鐘', mapQuery: 'HEMEKO 明洞' },
+        { time: '16:38', name: 'Hello Kitty 蘋果咖啡廳', type: 'food', note: '16:38–17:03；步行 1 分鐘', mapQuery: 'Hello Kitty 苹果咖啡厅 明洞' },
+        { time: '17:05', name: 'Sunoa', type: 'shop', note: '17:05–17:15；步行 2 分鐘', mapQuery: 'SUNOA 明洞' },
+        { time: '17:16', name: 'Opeu 藥店', type: 'shop', note: '17:16–17:26；地址：서울 중구 명동4길 26 1층；步行 1 分鐘', mapQuery: '药店 明洞4길 26' },
+        { time: '17:27', name: 'Nyunyu 明洞店（Gift shop 在 4 樓）', type: 'shop', note: '17:27–17:42；步行 1 分鐘', mapQuery: 'NyuNyu 明洞' },
+        { time: '17:44', name: 'Brick 三明治明洞店', type: 'food', note: '17:44–17:54；步行 1 分鐘', mapQuery: 'Brick 三明治 明洞' },
+        { time: '17:56', name: 'Wiggle Wiggle 小鎮明洞店', type: 'shop', note: '17:56–18:06；步行 2 分鐘', mapQuery: 'Wiggle Wiggle 明洞' },
+        { time: '18:07', name: 'Mega MCG 咖啡明洞入口店', type: 'food', note: '18:07–18:17；步行 1 分鐘', mapQuery: 'Mega MCG 明洞' },
+        { time: '18:21', name: '樂天百貨總店', type: 'shop', note: '18:21–19:01；步行 1 分鐘', mapQuery: '乐天百货总店 明洞', naver: '롯데백화점 명동' },
+        { time: '19:07', name: '樂天免稅店明洞總店（9 樓）', type: 'shop', note: '19:07–19:37；步行 4 分鐘', mapQuery: '乐天免税店明洞总店', naver: '롯데면세점 명동' },
+        { time: '19:38', name: 'Nini 明洞（扭蛋/抓娃娃）', type: 'shop', note: '19:38–19:48；可微信支付寶；步行 6 分鐘', mapQuery: 'Nini 明洞' },
+        { time: '19:49', name: 'Miss 豬蹄首爾明洞店（晚餐）', type: 'food', note: '19:49–21:09；143/103/262/201 約 17 分鐘', mapQuery: 'Myth猪蹄明洞店', naver: '미쓰족발 명동' },
+        { time: '21:26', name: '廣藏市場（小吃）', type: 'food', note: '21:26–22:00；母女紫菜包飯、蒜香男孩麵包店 Garlic Boy、廣藏鍋巴炸雞；步行 9 分鐘', mapQuery: '广藏市场', naver: '광장시장', lat: 37.5704, lng: 127.0056 },
+        { time: '22:10', name: '東大門綜合市場（兩個商場）', type: 'shop', note: '22:10–23:00；玩具街 Seungu Jieopsang 舍、Kakariko 咖啡約 18:00 關（4 號出口先去，約 18:30 關門）；MIMILINE 飾品、NyuNyu；衣服帽子包包飾品，商場開到凌晨 5 點；回酒店約 12 分鐘', mapQuery: '东大门综合市场', naver: '동대문종합시장', lat: 37.5665, lng: 127.0093 }
+      ],
+      tips: ['明洞店舖密集，幾乎全程步行；樂天免稅店在百貨 9 樓', '東大門玩具街約 18:30 關門，要先去；商場本身營業到凌晨 5 點', '南門市場地下街 2 號出口有蔬菜餡餅、紅豆糖餅']
+    },
+
+    /* ---------------- Day 14 · 1/4 週一 · 景福宮 · 北村 · 樂天世界 ---------------- */
+    {
+      dayNo: 14, id: 'd14', date: '2027-01-04', md: '1/4', weekday: '週一', city: '首爾', cityKey: 'seoul',
+      title: '景福宮 · 西村北村 · 樂天世界',
+      transport: [
+        { icon: 'metro', text: '🚇 9:30 出發；樂天世界 → 酒店地鐵約 50 分鐘' }
+      ],
+      stays: [
+        { name: 'Beyond Residence Jongno（鐘路）', note: '五晚約 $3,421.75', url: 'https://www.agoda.com/sh-app/nW7iOAJzFMC' }
+      ],
+      stops: [
+        { time: '10:00', name: '藝人韓服 Queens Hanbok（租韓服）', type: 'shop', note: '10:00–10:30；約 100 元拿下', mapQuery: 'Queens Hanbok 景福宫', naver: '퀸즈한복' },
+        { time: '10:40', name: '景福宮', type: 'sight', note: '10:40–11:00；門票 3,000 KRW ≈ 17 HKD', mapQuery: '景福宫', naver: '경복궁', lat: 37.5796, lng: 126.9770 },
+        { time: '11:10', name: '還韓服', type: 'transport', note: '11:10–11:30，還衣服', mapQuery: 'Queens Hanbok 景福宫' },
+        { time: '11:30', name: '毛線店（景福宮 4 號出口）', type: 'shop', note: '景福宮 4 號出口直走、第一個紅綠燈路口左轉，走路時看看', mapQuery: '景福宫 毛线店' },
+        { time: '11:34', name: 'Haemok Seochon 鰻魚飯（西村）', type: 'food', note: '11:34–13:04（約 1.5 小時）；步行 4 分鐘', mapQuery: 'Haemok Seochon', naver: '해목 서촌' },
+        { time: '13:08', name: 'Camel 咖啡 Seochon 店', type: 'food', note: '13:08–13:23（約 15 分鐘）', mapQuery: 'Camel Coffee Seochon' },
+        { time: '13:33', name: '橡子 Garden 安國店（北村）', type: 'food', note: '13:33–13:53；地鐵約 13 分鐘', mapQuery: '橡子Garden 安国店', naver: '도토리가든 안국' },
+        { time: '13:57', name: 'Ttaettaero B', type: 'food', note: '13:57–14:07；步行 4 分鐘', mapQuery: 'Ttaettaero B Bukchon' },
+        { time: '14:08', name: 'Zero 空間 Bukchon 店', type: 'shop', note: '14:08–14:23；步行 1 分鐘', mapQuery: 'Zero Space Bukchon' },
+        { time: '14:25', name: 'object 三清店', type: 'shop', note: '14:25–14:35；步行 2 分鐘', mapQuery: 'object 三清店' },
+        { time: '14:36', name: '雞屁股總店', type: 'food', note: '14:36–15:11；酸菜裹醬炸雞、金槍魚飯卷；步行 1 分鐘', mapQuery: '鸡屁股总店 北村' },
+        { time: '15:12', name: 'Oimyu Bukchon', type: 'food', note: '15:12–15:17；步行 1 分鐘', mapQuery: 'Oimyu Bukchon' },
+        { time: '15:19', name: '紙 Dol 伴侶工作室三清', type: 'shop', note: '15:19–15:24；步行 2 分鐘', mapQuery: '纸Dol伴侣工作室三清' },
+        { time: '15:32', name: 'Bukchon 雪花秀之家 / Osulloc 茶屋', type: 'shop', note: '15:32–16:02；步行 8 分鐘', mapQuery: 'Osulloc 北村', naver: '오설록 북촌' },
+        { time: '16:00', name: '樂天世界遊樂場（21:00 閉園）', type: 'sight', note: '咸魚購票；室外：亞特蘭蒂斯、特快信號；室內：法國大革命 2F、法老的憤怒 4F、單軌小火車 3F、海盜船 1F、旋轉木馬 1F、荒野飛行 B1；Naver 點位連結見下方', mapQuery: '乐天世界', naver: '롯데월드', lat: 37.5110, lng: 127.0980, url: 'https://m.site.naver.com/1qp97' },
+        { time: '21:09', name: '樂天世界商場', type: 'shop', note: '21:09–22:00；步行 9 分鐘', mapQuery: '乐天世界商场', naver: '롯데월드몰' },
+        { time: '22:00', name: '地鐵返回酒店', type: 'transport', note: '地鐵約 50 分鐘', mapQuery: 'Beyond Residence Jongno Seoul' }
+      ],
+      tips: ['樂天世界 21:00 閉園，建議下午入園、先玩室內熱門設施', '外賣備選：明朗熱狗、東大門獵奇炒年糕、普拉達炸雞、nomore pizza 玉米蝦片大蝦、노랑통닭 蒜汁炸雞、60계치킨 孜然炸雞', '景福宮門票約 3,000 KRW；韓服租賃約 100 元人民幣']
+    },
+
+    /* ---------------- Day 15 · 1/5 週二 · 首爾 → 香港 ---------------- */
+    {
+      dayNo: 15, id: 'd15', date: '2027-01-05', md: '1/5', weekday: '週二', city: '首爾→香港', cityKey: 'seoul',
+      title: '首爾 → 香港（返程）',
+      transport: [
+        { icon: 'plane', text: '✈️ 首爾 → 香港 UO631 15:45–18:50（約 $1,070），提前 3–4 小時到機場' }
+      ],
+      stays: [],
+      stops: [
+        { time: '上午', name: '核桃餅 Bokhodu（伴手禮）', type: 'shop', note: '不能使用 Alipay / WeChat，準備現金或信用卡', mapQuery: 'Bokhodu 核桃饼 首尔机场' },
+        { time: '中午', name: 'Sky Hub 貴賓休息室', type: 'food', note: '約 $100/人，可進去吃東西休息', mapQuery: 'Sky Hub Lounge Incheon', naver: '스카이허브 라운지 인천' },
+        { time: '15:45', name: '首爾仁川國際機場 T1 → 香港國際機場 T1', type: 'transport', note: 'UO631 15:45–18:50；⚠️ 原文標註「GMP 首爾仁川國際機場」，但 UO631 實際多為仁川 ICN，請以機票上的機場代碼為準', mapQuery: '仁川国际机场', naver: '인천공항', lat: 37.4602, lng: 126.4407 }
+      ],
+      tips: ['提前 3–4 小時到機場，辦理值機與退稅', '核桃餅店不支援支付寶/微信，記得帶現金或信用卡', '香港機場 T1 抵達後可轉乘機場快線或巴士回市區']
+    }
+  ]
+};
+
+
+/* ===== Vue 應用邏輯（app.js 插入） ===== */
+/* ============================================================
+   三、全域常數與工具函式（純 JS，不依賴 Vue）
+   ============================================================ */
+const LS_PREFIX = 'morandi_trip_';   // localStorage 鍵名前綴，避免與其他網站衝突
+
+// 讀取 localStorage（JSON），失敗或不存在時回傳 fallback
+function lsGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(LS_PREFIX + key + '_v1');
+    return raw ? JSON.parse(raw) : fallback;
+  }catch(e){ return fallback; }
+}
+// 寫入 localStorage
+function lsSet(key, value){
+  try{ localStorage.setItem(LS_PREFIX + key + '_v1', JSON.stringify(value)); }catch(e){}
+}
+// 本機日期 YYYY-MM-DD（以使用者時區為準）
+function todayStr(){
+  const d = new Date();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+// 記帳表單預設值（base 為基礎貨幣）
+function defaultExpenseForm(base){
+  return { date: todayStr(), category: '餐飲', amount: null, currency: base || 'HKD', method: '現金', note: '' };
+}
+// 購物清單首次進入的建議種子資料（可隨時刪除）
+function seedShoppingData(){
+  return [
+    { id:'s1', name:'Olive Young 香氛 / 護手霜（綠色好聞）', image:'', url:'', qty:1, note:'濟州 / 首爾 Olive Young', done:false },
+    { id:'s2', name:'濟州東門市場橘子餅乾（地下入口 10 或 12 號）', image:'', url:'', qty:2, note:'約 50 兩盒', done:false },
+    { id:'s3', name:'HBAF 堅果（明洞 Bapeu Almond）', image:'', url:'', qty:1, note:'', done:false },
+    { id:'s4', name:'Kakao Friends 周邊（弘大旗艦店）', image:'', url:'', qty:1, note:'', done:false },
+    { id:'s5', name:'大創 Daiso 雜貨（明洞總店）', image:'', url:'', qty:1, note:'', done:false },
+    { id:'s6', name:'樂天免稅店化妝品 / 伴手禮', image:'', url:'', qty:1, note:'明洞總店 9 樓', done:false },
+    { id:'s7', name:'韓國海苔 / 泡麵伴手禮', image:'', url:'', qty:1, note:'', done:false },
+    { id:'s8', name:'泡泡瑪特 / chiikawa 周邊（南京新街口）', image:'', url:'', qty:1, note:'德基廣場一帶', done:false }
+  ];
+}
+
+// 城市座標（Open-Meteo 天氣 API 與地圖標記使用，約略值）
+const CITY_GEO = {
+  nanjing:  { name:'南京',   lat:32.0603, lon:118.7969 },
+  suzhou:   { name:'蘇州',   lat:31.2989, lon:120.5853 },
+  wuzhen:   { name:'烏鎮',   lat:30.7472, lon:120.4897 },
+  shanghai: { name:'上海',   lat:31.2304, lon:121.4737 },
+  hangzhou: { name:'杭州',   lat:30.2741, lon:120.1551 },
+  jeju:     { name:'濟州島', lat:33.4996, lon:126.5312 },
+  seoul:    { name:'首爾',   lat:37.5665, lon:126.9780 }
+};
+
+// 貨幣清單（symbol 用於金額顯示）
+const CURRENCIES = [
+  { code:'HKD', label:'港幣 HKD',    symbol:'HK$' },
+  { code:'CNY', label:'人民幣 CNY',  symbol:'¥' },
+  { code:'KRW', label:'韓元 KRW',   symbol:'₩' },
+  { code:'USD', label:'美元 USD',    symbol:'US$' },
+  { code:'JPY', label:'日圓 JPY',   symbol:'¥' },
+  { code:'EUR', label:'歐元 EUR',   symbol:'€' },
+  { code:'TWD', label:'台幣 TWD',   symbol:'NT$' }
+];
+
+// 付款方式下拉選單（使用者指定：現金 / 信用卡 / AlipayHK / PayPay）
+const PAYMENT_METHODS = ['現金','信用卡','AlipayHK','PayPay','其他'];
+
+// 支出分類（icon 對應 ICONS 庫，color 用於進度條）
+const CATEGORIES = [
+  { label:'交通', icon:'car',    color:'#93A7B5' },
+  { label:'住宿', icon:'hotel',  color:'#B2A7B6' },
+  { label:'餐飲', icon:'food',   color:'#C9A29A' },
+  { label:'購物', icon:'bag',    color:'#D3BD9E' },
+  { label:'門票', icon:'ticket', color:'#8FA394' },
+  { label:'其他', icon:'more',   color:'#B3AAA0' }
+];
+
+// 底部導覽列
+const TABS = [
+  { id:'trip',     label:'行程', icon:'calendar' },
+  { id:'map',      label:'地圖', icon:'map' },
+  { id:'expense',  label:'記帳', icon:'wallet' },
+  { id:'shopping', label:'購物', icon:'bag' },
+  { id:'settings', label:'設定', icon:'settings' }
+];
+
+// 購物清單篩選列（模板使用 f.value / f.label）
+const SHOP_FILTERS = [
+  { value:'all',    label:'全部' },
+  { value:'undone', label:'未買' },
+  { value:'done',   label:'已買' }
+];
+
+// 離線參考匯率（每 1 美元兌換）；聯網成功後會被 open.er-api.com 即時匯率取代
+const FALLBACK_RATES = { USD:1, HKD:7.80, CNY:7.20, KRW:1370, JPY:150, EUR:0.92, TWD:32.5 };
+
+// SVG 圖示庫（stroke 風格，顏色繼承 currentColor）
+const ICONS = {
+  calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>',
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 14h2"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>',
+  settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.6.78 1.02 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>',
+  plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 13.5 3 11l1-2 7 1 5-5.5a2.1 2.1 0 0 1 3 3L14 12l1 7-2 1-2.5-7.5L8 15l-1 3-2-1 1-3-2-2.5"/></svg>',
+  train:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 17l-2 4M15 17l2 4"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
+  bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M7 17v2M17 17v2"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
+  car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l1.5-5.5A2 2 0 0 1 7.4 9h9.2a2 2 0 0 1 1.9 1.5L20 16"/><rect x="3" y="14" width="18" height="5" rx="2"/><circle cx="7.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>',
+  boat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18l-2 4H5l-2-4Z"/><path d="M12 17V5M12 5l6 5H12M3 21c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/></svg>',
+  metro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M9 18l-2 3M15 18l2 3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>',
+  walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.8"/><path d="M13 7l-3 4 3 2v5M10 11l-3 2M13 13l3 3 2 1M10 18l-1 3"/></svg>',
+  hotel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v16"/><path d="M3 21h18M7 8h2M13 8h2M7 12h2M13 12h2M7 16h2M13 16h2"/></svg>',
+  food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M9 3v5M11 3v5M17 3c-1.5 1.5-2 4-2 6s.5 3 2 3v9"/></svg>',
+  ticket:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2 2 2 0 0 0 0 4 2 2 0 0 1-2 2H6a2 2 0 0 1-2-2 2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+};
+
+/* ============================================================
+   四、Vue 3 應用程式（Options API，CDN 全域建置，無需建置）
+   ============================================================ */
+const { createApp } = Vue;
+createApp({
+  data(){
+    return {
+      // 目前分頁：trip 行程 / map 地圖 / expense 記帳 / shopping 購物 / settings 設定
+      tab: 'trip',
+      trip: TRIP,
+      days: TRIP.days,
+      selectedDayId: TRIP.days[0].id,
+      showStopForm: false,
+      newStop: { time:'', name:'', note:'' },
+      // 勾選狀態與自訂行程（localStorage 持久化）
+      checked: lsGet('checks', {}),
+      customStops: lsGet('customStops', {}),
+      // 天氣快取：{ cityKey: { 'YYYY-MM-DD': {code,tmax,tmin,precip} } }
+      weatherCache: lsGet('weather', {}),
+      weatherUpdatedAt: lsGet('weatherUpdatedAt', ''),
+      // 匯率（每 1 美元兌換）與更新時間
+      rates: lsGet('rates', FALLBACK_RATES),
+      rateUpdatedAt: lsGet('rateUpdatedAt', ''),
+      // 記帳資料
+      expenses: lsGet('expenses', []),
+      expenseModal: { show:false, editing:null },
+      expenseForm: defaultExpenseForm(lsGet('settings',{}).baseCurrency || 'HKD'),
+      // 購物清單（首次進入使用建議種子資料）
+      shopping: lsGet('shopping', null) || seedShoppingData(),
+      shopFilters: SHOP_FILTERS,
+      shopFilter: 'all',
+      shopModal: { show:false, editing:null },
+      shopForm: { name:'', image:'', url:'', qty:1, note:'' },
+      imgErrors: {},
+      shopImgError: false,
+      // 地圖
+      mapCityFilter: '全部',
+      naverMapObj: null,
+      naverMarkers: [],
+      naverMapError: '',
+      // 設定
+      settings: Object.assign(
+        { tripTitle:'南京 → 首爾', baseCurrency:'HKD', naverClientId:'' },
+        lsGet('settings', {})
+      ),
+      // 常數
+      currencies: CURRENCIES,
+      paymentMethods: PAYMENT_METHODS,
+      categories: CATEGORIES,
+      tabs: TABS,
+      // Toast 提示狀態（注意：方法名為 toast()，故資料屬性命名為 toastState 避免同名衝突）
+      toastState: { show:false, msg:'' },
+      toastTimer: null
+    };
+  },
+
+  computed: {
+    /* ---------- 行程 ---------- */
+    selectedDay(){ return this.days.find(d => d.id === this.selectedDayId) || this.days[0]; },
+    selectedDayIndex(){ return this.days.findIndex(d => d.id === this.selectedDayId); },
+    selectedWeather(){
+      const d = this.selectedDay;
+      if(!d) return null;
+      const w = (this.weatherCache[d.cityKey] || {})[d.date];
+      return w ? Object.assign({}, w, { text: this.weatherText(w.code) }) : null;
+    },
+    // 天氣橫幅狀態：ok=有資料；unavailable=該城市已取得但此日期超出預報範圍；loading=尚無快取/離線
+    weatherStatus(){
+      const d = this.selectedDay;
+      if(!d) return 'loading';
+      if(this.selectedWeather) return 'ok';
+      const cityCache = this.weatherCache[d.cityKey];
+      return (cityCache && Object.keys(cityCache).length) ? 'unavailable' : 'loading';
+    },
+    // 當日時間軸 = 原始行程點位 + 使用者自訂點位
+    dayStops(){
+      const d = this.selectedDay;
+      if(!d) return [];
+      const base = d.stops.map((s,i) => Object.assign({}, s, { id:`${d.id}-s${i}` }));
+      const custom = (this.customStops[d.id] || []).map((s,i) => Object.assign({}, s, { id:`${d.id}-c${i}`, custom:true, type:s.type || 'sight' }));
+      return base.concat(custom);
+    },
+    totalStops(){
+      return this.days.reduce((n,d) => n + d.stops.length + (this.customStops[d.id] ? this.customStops[d.id].length : 0), 0);
+    },
+    cityCount(){ return new Set(this.days.map(d => d.cityKey)).size; },
+
+    /* ---------- 地圖 ---------- */
+    cityFilters(){ return ['全部'].concat(Array.from(new Set(this.days.map(d => d.city)))); },
+    filteredMapGroups(){
+      const groups = [];
+      this.days.forEach(d => {
+        if(this.mapCityFilter !== '全部' && d.city !== this.mapCityFilter) return;
+        const stops = d.stops.map((s,i) => Object.assign({}, s, { id:`${d.id}-s${i}` }));
+        if(!stops.length) return;
+        let g = groups.find(x => x.city === d.city);
+        if(!g){ g = { city:d.city, stops:[] }; groups.push(g); }
+        g.stops.push(...stops);
+      });
+      return groups;
+    },
+
+    /* ---------- 記帳 ---------- */
+    expenseTotal(){
+      return this.expenses.reduce((sum,e) => sum + this.convert(e.amount, e.currency, this.settings.baseCurrency), 0);
+    },
+    todayExpenseCount(){ const t = todayStr(); return this.expenses.filter(e => e.date === t).length; },
+    expenseDays(){ return new Set(this.expenses.map(e => e.date)).size; },
+    methodStats(){
+      const colors = { '現金':'#8FA394', '信用卡':'#93A7B5', 'AlipayHK':'#C9A29A', 'PayPay':'#D3BD9E', '其他':'#B3AAA0' };
+      const map = {};
+      this.expenses.forEach(e => {
+        const v = this.convert(e.amount, e.currency, this.settings.baseCurrency);
+        map[e.method] = (map[e.method] || 0) + v;
+      });
+      const total = Object.values(map).reduce((a,b) => a+b, 0) || 1;
+      return Object.keys(map).map(label => ({
+        label, total: map[label], pct: Math.round(map[label]/total*100),
+        color: colors[label] || '#B3AAA0'
+      })).sort((a,b) => b.total - a.total);
+    },
+    categoryStats(){
+      return this.categories.map(c => {
+        const total = this.expenses
+          .filter(e => e.category === c.label)
+          .reduce((s,e) => s + this.convert(e.amount, e.currency, this.settings.baseCurrency), 0);
+        return Object.assign({}, c, { total });
+      }).filter(c => c.total > 0).sort((a,b) => b.total - a.total);
+    },
+    groupedExpenses(){
+      const map = {};
+      this.expenses.forEach(e => { (map[e.date] = map[e.date] || []).push(e); });
+      return Object.keys(map).sort().reverse().map(date => ({
+        date,
+        items: map[date].sort((a,b) => String(b.id).localeCompare(String(a.id))),
+        total: map[date].reduce((s,e) => s + this.convert(e.amount, e.currency, this.settings.baseCurrency), 0)
+      }));
+    },
+
+    /* ---------- 購物 ---------- */
+    shopDone(){ return this.shopping.filter(i => i.done).length; },
+    shopProgress(){ return this.shopping.length ? Math.round(this.shopDone / this.shopping.length * 100) : 0; },
+    filteredShopping(){
+      if(this.shopFilter === 'done') return this.shopping.filter(i => i.done);
+      if(this.shopFilter === 'undone') return this.shopping.filter(i => !i.done);
+      return this.shopping;
+    }
+  },
+
+  watch: {
+    // 切換城市篩選後，若地圖已初始化則重新繪製標記
+    mapCityFilter(){ this.$nextTick(() => this.renderNaverMarkers()); },
+    // 切到地圖分頁時嘗試初始化 Naver 內嵌地圖（需 Key）
+    tab(v){ if(v === 'map') this.$nextTick(() => this.initNaverMap()); }
+  },
+
+  mounted(){
+    // 背景更新天氣與匯率；失敗時自動使用快取 / 離線參考值
+    this.refreshWeather();
+    this.refreshRates(true); // 啟動時靜默更新，不彈 toast
+  },
+
+  methods: {
+    /* ========== 通用 ========== */
+    toast(msg){
+      this.toastState.msg = msg; this.toastState.show = true;
+      clearTimeout(this.toastTimer);
+      this.toastTimer = setTimeout(() => { this.toastState.show = false; }, 2200);
+    },
+    // 輸出 SVG 圖示字串（可指定尺寸）
+    icon(name, size){
+      const svg = ICONS[name] || ICONS.more;
+      return svg.replace('<svg', `<svg width="${size || 20}" height="${size || 20}"`);
+    },
+    // 天氣代碼轉中文描述（WMO weather code）
+    weatherText(code){
+      const m = {
+        0:'晴', 1:'大致晴朗', 2:'局部多雲', 3:'陰天',
+        45:'霧', 48:'霧凇',
+        51:'小毛毛雨', 53:'毛毛雨', 55:'濃毛毛雨', 56:'凍毛毛雨', 57:'凍毛毛雨',
+        61:'小雨', 63:'中雨', 65:'大雨', 66:'凍雨', 67:'凍雨',
+        71:'小雪', 73:'中雪', 75:'大雪', 77:'雪粒',
+        80:'小陣雨', 81:'陣雨', 82:'強陣雨', 85:'陣雪', 86:'強陣雪',
+        95:'雷暴', 96:'雷暴伴冰雹', 99:'強雷暴冰雹'
+      };
+      return m[code] || '未知';
+    },
+    // 天氣圖示（依 WMO 代碼分類）
+    weatherIcon(code, size){
+      const s = size || 24;
+      const wrap = inner => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+      const sun = '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/>';
+      const cloud = '<path d="M7 18h10a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 6.6 11.2 3.5 3.5 0 0 0 7 18Z"/>';
+      if(code === 0) return wrap(sun);
+      if(code === 1 || code === 2) return wrap('<circle cx="8" cy="8" r="3.2"/><path d="M8 2.8v1.6M3.6 8h1.6M4.9 4.9l1.1 1.1M11.1 4.9 10 6"/>' + cloud);
+      if(code === 3) return wrap(cloud);
+      if(code === 45 || code === 48) return wrap(cloud + '<path d="M5 21h14M8 23h8"/>');
+      if((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return wrap(cloud + '<path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2"/>');
+      if((code >= 71 && code <= 77) || code === 85 || code === 86) return wrap(cloud + '<circle cx="8" cy="20.5" r="1"/><circle cx="12" cy="21.5" r="1"/><circle cx="16" cy="20.5" r="1"/>');
+      if(code >= 95) return wrap(cloud + '<path d="M12.5 15l-2.5 3.5h3L10.5 22"/>');
+      return wrap(cloud);
+    },
+
+    /* ========== 行程 ========== */
+    selectDay(id){ this.selectedDayId = id; this.showStopForm = false; },
+    prevDay(){ if(this.selectedDayIndex > 0) this.selectDay(this.days[this.selectedDayIndex-1].id); },
+    nextDay(){ if(this.selectedDayIndex < this.days.length-1) this.selectDay(this.days[this.selectedDayIndex+1].id); },
+    toggleCheck(id){
+      this.checked[id] = !this.checked[id];
+      lsSet('checks', this.checked);
+    },
+    addCustomStop(){
+      const name = this.newStop.name.trim();
+      if(!name){ this.toast('請填寫地點 / 事項名稱'); return; }
+      const list = this.customStops[this.selectedDayId] || [];
+      list.push({ time:this.newStop.time.trim(), name, note:this.newStop.note.trim(), type:'sight' });
+      this.customStops = Object.assign({}, this.customStops, { [this.selectedDayId]: list });
+      lsSet('customStops', this.customStops);
+      this.newStop = { time:'', name:'', note:'' };
+      this.showStopForm = false;
+      this.toast('已加入行程');
+    },
+    // 自訂點位 id 格式為 `${dayId}-c${index}`，由 id 解析索引後刪除
+    removeCustomStop(id){
+      const dayId = this.selectedDayId;
+      const idx = Number(String(id).split('-c')[1]);
+      const list = (this.customStops[dayId] || []).slice();
+      if(!Number.isNaN(idx)) list.splice(idx, 1);
+      this.customStops = Object.assign({}, this.customStops, { [dayId]: list });
+      lsSet('customStops', this.customStops);
+      this.toast('已刪除自訂行程');
+    },
+    // 開啟 Naver 地圖搜尋（無 Key 也可用，手機會嘗試喚起 Naver App）
+    naverUrl(q){ return `https://map.naver.com/v5/search/${encodeURIComponent(q || '')}`; },
+    openNaver(st){
+      const q = st.naver || st.mapQuery || st.name;
+      window.open(this.naverUrl(q), '_blank', 'noopener');
+    },
+    copyText(t){
+      const done = () => this.toast('已複製：' + t);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(done).catch(() => this.fallbackCopy(t, done));
+      }else this.fallbackCopy(t, done);
+    },
+    fallbackCopy(text, done){
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ this.toast('複製失敗，請手動複製'); }
+      document.body.removeChild(ta);
+    },
+    switchTab(t){ this.tab = t; },
+
+    /* ========== 天氣（Open-Meteo，免費無 Key，CORS 開放） ========== */
+    async refreshWeather(){
+      const keys = Array.from(new Set(this.days.map(d => d.cityKey)));
+      await Promise.allSettled(keys.map(k => this.fetchCityWeather(k)));
+      this.weatherUpdatedAt = new Date().toLocaleString('zh-HK', { hour12:false });
+      lsSet('weather', this.weatherCache);
+      lsSet('weatherUpdatedAt', this.weatherUpdatedAt);
+    },
+    async fetchCityWeather(key){
+      const g = CITY_GEO[key];
+      if(!g) return;
+      // 行程區間 2026-12-22 ~ 2027-01-05；Open-Meteo 預報僅覆蓋約未來 14~16 天、過去約 90 天，
+      // 因此把請求區間鉗制在 API 允許範圍內；超出的日期（如行程末日）會沒有資料，UI 優雅降級。
+      const fmtDate = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const tripStart = new Date('2026-12-22T00:00:00');
+      const tripEnd = new Date('2027-01-05T00:00:00');
+      const today = new Date();
+      const minStart = new Date(today); minStart.setDate(minStart.getDate() - 90);
+      const maxEnd = new Date(today); maxEnd.setDate(maxEnd.getDate() + 14);
+      const s = new Date(Math.max(tripStart.getTime(), minStart.getTime()));
+      const e = new Date(Math.min(tripEnd.getTime(), maxEnd.getTime()));
+      if(s > e) return;
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}`
+        + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max`
+        + `&timezone=auto&start_date=${fmtDate(s)}&end_date=${fmtDate(e)}`;
+      try{
+        const r = await fetch(url);
+        if(!r.ok) throw new Error('weather http ' + r.status);
+        const j = await r.json();
+        const map = {};
+        (j.daily.time || []).forEach((date,i) => {
+          map[date] = {
+            code: j.daily.weather_code[i],
+            tmax: Math.round(j.daily.temperature_2m_max[i]),
+            tmin: Math.round(j.daily.temperature_2m_min[i]),
+            precip: (j.daily.precipitation_probability_max && j.daily.precipitation_probability_max[i] != null)
+              ? j.daily.precipitation_probability_max[i] : null
+          };
+        });
+        this.weatherCache = Object.assign({}, this.weatherCache, { [key]: map });
+      }catch(err){ /* 保留舊快取；UI 會顯示「需聯網取得」 */ }
+    },
+
+    /* ========== 匯率（免費無 Key；主源 jsDelivr currency-api，備援 open.er-api.com） ========== */
+    async refreshRates(silent){
+      // 主來源：jsDelivr 上的 @fawazahmed0/currency-api，CORS 開放，file:// 本機開啟與 GitHub Pages 都能用
+      try{
+        const r = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+        if(!r.ok) throw new Error('rates http ' + r.status);
+        const j = await r.json();
+        const u = j.usd || {};
+        const next = { USD:1, HKD:u.hkd, CNY:u.cny, KRW:u.krw, JPY:u.jpy, EUR:u.eur, TWD:u.twd };
+        if(next.HKD && next.CNY){
+          this.rates = next;
+          this.rateUpdatedAt = '資料日期 ' + (j.date || '未知');
+          lsSet('rates', this.rates);
+          lsSet('rateUpdatedAt', this.rateUpdatedAt);
+          if(!silent) this.toast('匯率已更新');
+          return;
+        }
+      }catch(e1){ /* 主來源失敗，自動嘗試備援來源 */ }
+      // 備援來源：open.er-api.com（GitHub Pages 的 https 環境通常可用）
+      try{
+        const r = await fetch('https://open.er-api.com/v6/latest/USD');
+        if(!r.ok) throw new Error('rates http ' + r.status);
+        const j = await r.json();
+        if(j && j.rates){
+          this.rates = j.rates;
+          this.rateUpdatedAt = new Date(j.time_last_update_utc || Date.now()).toLocaleString('zh-HK', { hour12:false });
+          lsSet('rates', this.rates);
+          lsSet('rateUpdatedAt', this.rateUpdatedAt);
+          if(!silent) this.toast('匯率已更新');
+        }
+      }catch(err){
+        if(!this.rateUpdatedAt) this.rateUpdatedAt = '離線參考匯率（聯網後自動更新）';
+      }
+    },
+    // 金額換算：from → USD → to（rates 為每 1 美元兌換）
+    convert(amount, from, to){
+      const n = Number(amount);
+      if(!n && n !== 0) return 0;
+      if(from === to) return n;
+      const r = this.rates || FALLBACK_RATES;
+      const usd = n / (r[from] || 1);
+      return usd * (r[to] || 1);
+    },
+    // 原幣金額格式化（KRW/JPY 不顯示小數）
+    fmtMoney(amount, currency){
+      const c = CURRENCIES.find(x => x.code === currency);
+      const sym = c ? c.symbol : '';
+      const digits = (currency === 'KRW' || currency === 'JPY') ? 0 : 2;
+      const n = Number(amount || 0);
+      return sym + n.toLocaleString('en-US', { minimumFractionDigits:digits, maximumFractionDigits:digits });
+    },
+    catIcon(label){ const c = CATEGORIES.find(x => x.label === label); return c ? c.icon : 'more'; },
+
+    /* ========== 記帳 CRUD ========== */
+    openExpenseModal(e){
+      if(e){
+        this.expenseModal = { show:true, editing:e.id };
+        this.expenseForm = Object.assign({}, e);
+      }else{
+        this.expenseModal = { show:true, editing:null };
+        this.expenseForm = defaultExpenseForm(this.settings.baseCurrency);
+      }
+    },
+    closeExpenseModal(){ this.expenseModal.show = false; },
+    saveExpense(){
+      const f = this.expenseForm;
+      if(!f.amount || Number(f.amount) <= 0){ this.toast('請輸入大於 0 的金額'); return; }
+      const data = Object.assign({}, f, { amount: Number(f.amount) });
+      if(this.expenseModal.editing){
+        const i = this.expenses.findIndex(x => x.id === this.expenseModal.editing);
+        if(i > -1) this.expenses[i] = Object.assign({}, this.expenses[i], data);
+      }else{
+        data.id = 'e' + Date.now() + Math.floor(Math.random()*1000);
+        this.expenses.push(data);
+      }
+      lsSet('expenses', this.expenses);
+      this.closeExpenseModal();
+      this.toast('已儲存支出');
+    },
+    deleteExpense(id){
+      if(!confirm('確定刪除這筆支出？')) return;
+      this.expenses = this.expenses.filter(e => e.id !== id);
+      lsSet('expenses', this.expenses);
+      this.toast('已刪除');
+    },
+    // 載入行程參考花費示例（來自行程文件的機票/住宿/門票/交通，可整筆刪除）
+    loadSampleExpenses(){
+      const samples = [
+        { date:'2026-12-22', category:'交通', amount:2803, currency:'HKD', method:'信用卡', note:'香港→南京 HX220 機票' },
+        { date:'2026-12-22', category:'住宿', amount:200, currency:'CNY', method:'信用卡', note:'南京美季雲熙酒店（每晚）' },
+        { date:'2026-12-23', category:'餐飲', amount:120, currency:'CNY', method:'現金', note:'夫子廟味波小館晚餐' },
+        { date:'2026-12-24', category:'門票', amount:35, currency:'CNY', method:'現金', note:'紅山森林動物園門票' },
+        { date:'2026-12-24', category:'交通', amount:107, currency:'CNY', method:'信用卡', note:'南京→蘇州高鐵' },
+        { date:'2026-12-25', category:'門票', amount:5, currency:'CNY', method:'現金', note:'西園寺門票' },
+        { date:'2026-12-26', category:'門票', amount:120, currency:'CNY', method:'現金', note:'烏鎮西柵門票' },
+        { date:'2026-12-28', category:'門票', amount:750, currency:'CNY', method:'信用卡', note:'上海迪士尼門票' },
+        { date:'2026-12-29', category:'交通', amount:24, currency:'CNY', method:'信用卡', note:'上海→杭州高鐵' },
+        { date:'2026-12-31', category:'交通', amount:472, currency:'HKD', method:'信用卡', note:'濟州→首爾 7C106 機票' },
+        { date:'2027-01-04', category:'門票', amount:3000, currency:'KRW', method:'現金', note:'景福宮門票' }
+      ];
+      samples.forEach(s => { s.id = 'sample-' + Date.now() + '-' + Math.floor(Math.random()*10000); });
+      this.expenses = this.expenses.concat(samples);
+      lsSet('expenses', this.expenses);
+      this.toast('已載入 ' + samples.length + ' 筆示例，可隨時刪除');
+    },
+
+    /* ========== 購物清單 CRUD ========== */
+    openShopModal(item){
+      this.shopImgError = false;
+      if(item){
+        this.shopModal = { show:true, editing:item.id };
+        this.shopForm = Object.assign({}, item);
+      }else{
+        this.shopModal = { show:true, editing:null };
+        this.shopForm = { name:'', image:'', url:'', qty:1, note:'' };
+      }
+    },
+    closeShopModal(){ this.shopModal.show = false; },
+    saveShop(){
+      const f = this.shopForm;
+      if(!f.name.trim()){ this.toast('請填寫商品名稱'); return; }
+      const data = Object.assign({}, f, { qty: Number(f.qty) || 1, image:f.image.trim(), url:f.url.trim() });
+      if(this.shopModal.editing){
+        const i = this.shopping.findIndex(x => x.id === this.shopModal.editing);
+        if(i > -1) this.shopping[i] = Object.assign({}, this.shopping[i], data);
+        delete this.imgErrors[data.id];
+      }else{
+        data.id = 'p' + Date.now() + Math.floor(Math.random()*1000);
+        data.done = false;
+        this.shopping.push(data);
+      }
+      lsSet('shopping', this.shopping);
+      this.closeShopModal();
+      this.toast('已儲存購物項');
+    },
+    deleteShop(id){
+      if(!confirm('確定刪除這個購物項？')) return;
+      this.shopping = this.shopping.filter(i => i.id !== id);
+      delete this.imgErrors[id];
+      lsSet('shopping', this.shopping);
+      this.toast('已刪除');
+    },
+    toggleShop(id){
+      const item = this.shopping.find(i => i.id === id);
+      if(item){ item.done = !item.done; lsSet('shopping', this.shopping); }
+    },
+    // 圖片載入失敗：清單縮圖標記錯誤（顯示占位）；彈窗預覽隱藏破圖
+    onImgError(id, e){
+      if(id){ this.imgErrors = Object.assign({}, this.imgErrors, { [id]: true }); }
+      else { this.shopImgError = true; }
+      if(e && e.target) e.target.style.display = 'none';
+    },
+
+    /* ========== 設定 / 備份 ========== */
+    saveSettings(){
+      lsSet('settings', this.settings);
+      this.toast('設定已儲存');
+    },
+    saveNaverKey(){
+      this.saveSettings();
+      this.naverMapError = '';
+      if(this.settings.naverClientId && this.settings.naverClientId.trim()){
+        this.tab = 'map';
+        this.$nextTick(() => this.initNaverMap());
+      }else{
+        this.toast('已清除 Key，使用 Naver 網頁搜尋模式');
+      }
+    },
+    persistAll(){
+      lsSet('settings', this.settings);
+      lsSet('expenses', this.expenses);
+      lsSet('shopping', this.shopping);
+      lsSet('checks', this.checked);
+      lsSet('customStops', this.customStops);
+    },
+    exportData(){
+      const payload = {
+        app:'morandi-travel-app',
+        exportedAt: new Date().toISOString(),
+        settings:this.settings, expenses:this.expenses, shopping:this.shopping,
+        checked:this.checked, customStops:this.customStops
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `travel-backup-${todayStr()}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(a.href);
+      this.toast('已匯出 JSON 備份');
+    },
+    importData(e){
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const j = JSON.parse(reader.result);
+          if(j.settings) this.settings = Object.assign(this.settings, j.settings);
+          if(Array.isArray(j.expenses)) this.expenses = j.expenses;
+          if(Array.isArray(j.shopping)) this.shopping = j.shopping;
+          if(j.checked) this.checked = j.checked;
+          if(j.customStops) this.customStops = j.customStops;
+          this.persistAll();
+          this.toast('匯入成功');
+        }catch(err){ this.toast('檔案格式錯誤，請選擇本 App 匯出的 JSON'); }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    },
+    clearAll(){
+      if(!confirm('確定清空所有記帳、購物、勾選與自訂行程資料？此動作無法復原。')) return;
+      ['settings','expenses','shopping','checks','customStops'].forEach(k => localStorage.removeItem(LS_PREFIX + k + '_v1'));
+      location.reload();
+    },
+
+    /* ========== Naver 內嵌地圖（需 Naver Cloud Client ID） ========== */
+    initNaverMap(){
+      if(!this.settings.naverClientId || !this.settings.naverClientId.trim()) return;
+      const el = document.getElementById('naverMap');
+      if(!el) return;
+      const load = () => {
+        if(!window.naver || !window.naver.maps){
+          this.naverMapError = 'Naver 地圖 API 載入失敗，請檢查 Client ID 或 Naver Cloud 網域白名單設定。';
+          return;
+        }
+        if(this.naverMapObj){ this.renderNaverMarkers(); return; }
+        try{
+          this.naverMapObj = new naver.maps.Map(el, { center:new naver.maps.LatLng(36.5, 127.9), zoom:6, minZoom:5 });
+          this.renderNaverMarkers();
+        }catch(err){
+          this.naverMapError = '地圖初始化失敗：' + (err && err.message ? err.message : err);
+        }
+      };
+      if(window.naver && window.naver.maps){ load(); return; }
+      const s = document.createElement('script');
+      // ncpClientId 為 Naver Cloud 新規格參數；舊版可改用 clientId
+      s.src = `https://openapi.map.naver.com/openapi/v3/maps.js?ncpClientId=${encodeURIComponent(this.settings.naverClientId.trim())}`;
+      s.onload = load;
+      s.onerror = () => { this.naverMapError = 'Naver 地圖腳本載入失敗（可能是網路或 Client ID 問題）。'; };
+      document.head.appendChild(s);
+    },
+    renderNaverMarkers(){
+      if(!this.naverMapObj || !window.naver) return;
+      this.naverMarkers.forEach(m => m.setMap(null));
+      const pts = this.filteredMapGroups.flatMap(g => g.stops).filter(s => s.lat && s.lng);
+      const bounds = new naver.maps.LatLngBounds();
+      this.naverMarkers = pts.map(st => {
+        const pos = new naver.maps.LatLng(st.lat, st.lng);
+        bounds.extend(pos);
+        const marker = new naver.maps.Marker({ position:pos, map:this.naverMapObj, title:st.name });
+        const url = this.naverUrl(st.naver || st.mapQuery || st.name);
+        const info = new naver.maps.InfoWindow({
+          content:`<div style="padding:6px 10px;font-size:12px;max-width:210px;line-height:1.5"><b>${st.name}</b><br><a href="${url}" target="_blank" rel="noopener" style="color:#6C8273">在 Naver 地圖導航</a></div>`
+        });
+        naver.maps.Event.addListener(marker, 'click', () => info.open(this.naverMapObj, marker));
+        return marker;
+      });
+      if(pts.length) this.naverMapObj.fitBounds(bounds, { padding:40 });
+    }
+  }
+}).mount('#app');
+
+</script>
+</body>
+</html>
